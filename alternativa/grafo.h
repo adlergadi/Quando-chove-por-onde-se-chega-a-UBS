@@ -4,8 +4,6 @@
 #include <string.h>
 #include <limits.h>
 
-
-
 /*Estrutura de dados para o grafo*/
 typedef struct VERTICE
 {
@@ -302,7 +300,7 @@ int procurar_indice_ponteiro(vertice** vetor_vertices, int nro_vertices, vertice
 
 typedef struct NO_VISITADO
 {
-	vertice** vetor_v;
+	vertice* vetor_v;
 	struct NO_VISITADO* proximo_visitado;
 
 }no_visitado;

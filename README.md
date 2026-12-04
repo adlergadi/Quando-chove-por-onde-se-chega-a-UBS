@@ -33,7 +33,7 @@ Conforme o enunciado, a raiz do repositório deverá seguir esta organização (
 .
 ├── README.md
 ├── executar.txt
-├── inicial/
+├── alternativa/
     └── grafo.h
     └── main.c
 ```

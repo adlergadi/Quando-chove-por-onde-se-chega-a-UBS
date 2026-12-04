@@ -4,123 +4,133 @@
 #include <string.h>
 #include <limits.h>
 
-/*Estrutura de dados para o grafo*/
-typedef struct VERTICE
+//Estrutura de dados para o grafo
+
+//Vertices
+typedef struct PONTO
 {
 	bool UBS;
 	char* codigo;
-	int grau;
-}vertice;
+	int grau; 
+}ponto;
 
-typedef struct ARESTA
+//Arestas
+typedef struct TRECHO
 {
 	bool liberado;
-	vertice** pontos; //Ponteiro que aponta para pontos usados na aresta
-	int minutos; // Peso da aresta
-}aresta;
+	ponto** pontos; //Ponteiro que aponta para pontos que conectam o trecho
+	int minutos; // Peso em minutos do trecho
+}trecho;
 
-/*Estrutura de dados para a lista*/
-typedef struct NO_VERTICE
+//Estruturas de dados para as listas de pontos e trechos
+typedef struct NO_PONTO
 {
-	vertice* vertice;
-	struct NO_VERTICE* proximo_vertice;
-}no_vertice;
+	ponto* ponto;
+	struct NO_PONTO* proximo_ponto;
+}no_ponto;
 
-typedef struct LISTA_VERTICE
+typedef struct LISTA_PONTOS
 {
-	no_vertice* inicio;
-	no_vertice* fim;
-}lista_vertice;
+	no_ponto* inicio;
+	no_ponto* fim;
+}lista_pontos;
 
-typedef struct NO_ARESTA
+typedef struct NO_TRECHO
 {
-	aresta* aresta;
-	struct NO_ARESTA* proxima_aresta;
-}no_aresta;
+	trecho* trecho;
+	struct NO_TRECHO* proximo_trecho;
+}no_trecho;
 
-typedef struct LISTA_ARESTA
+typedef struct LISTA_TRECHOS
 {
-	no_aresta* inicio;
-	no_aresta* fim;
-}lista_aresta;
+	no_trecho* inicio;
+	no_trecho* fim;
+}lista_trechos;
 
-/*Grafo*/
-typedef struct GRAFO
+//Grafo da cidade
+typedef struct CIDADE
 {
-	unsigned nro_vertices;
-	lista_vertice* vertices; //Organizada em lista
-	lista_aresta* arestas; //Organizada em lista
-}grafo;
+	unsigned qntd_pontos;
+	lista_pontos* pontos; //Organizada em lista
+	lista_trechos* trechos; //Organizada em lista
+}cidade;
 
-/*Funções para manipulção e interação com as listas*/
+//Funções para manipulção e interação com as listas
 
-//Para a lista de vértices. É a função PONTO
-void cadastrar_ponto(grafo* grafo_da_cidade ,lista_vertice* lista, char* novo_codigo, bool se_eh_UBS)
+//Para a lista de pontos. Função PONTO
+void cadastrar_ponto(
+	cidade* cidade,
+	lista_pontos* lista_pontos, 
+	char* novo_codigo, 
+	bool se_eh_UBS)
 {
 	//Verificação se já existe o vértice(ponto).
-	no_vertice* no_aux = lista -> inicio;
+	no_ponto* no_aux = lista_pontos -> inicio;
 
 	while (no_aux != NULL)
 	{
-		if ( strcmp(no_aux -> vertice -> codigo, novo_codigo) == 0)
+		if ( strcmp(no_aux -> ponto -> codigo, novo_codigo) == 0)
 		{
 			printf("DUPLICADO\n");
 			return;
 		}	
 	
-		no_aux = no_aux -> proximo_vertice;
+		no_aux = no_aux -> proximo_ponto;
 	}
 	
 	//Inicialização e alocação de um novo vértice (ponto).
-	no_vertice* novo_vertice = malloc(sizeof(no_vertice));
-	novo_vertice -> vertice = malloc(sizeof(vertice));
+	no_ponto* novo_ponto = malloc(sizeof(no_ponto));
+	novo_ponto -> ponto = malloc(sizeof(ponto));
 	
-	novo_vertice -> vertice -> codigo = novo_codigo; 
-	novo_vertice -> vertice -> UBS = se_eh_UBS;
-	novo_vertice -> vertice -> grau = 0;
+	novo_ponto -> ponto -> codigo = novo_codigo; 
+	novo_ponto -> ponto -> UBS = se_eh_UBS;
+	novo_ponto -> ponto -> grau = 0;
 
-	novo_vertice -> proximo_vertice = NULL;
+	novo_ponto -> proximo_ponto = NULL;
 
-	if (lista -> inicio == NULL)
+	if (lista_pontos -> inicio == NULL)
 	{
-		lista -> inicio = novo_vertice;
-		lista -> fim = novo_vertice;
+		lista_pontos -> inicio = novo_ponto;
+		lista_pontos -> fim = novo_ponto;
+	} 
+	else
+	{
+		lista_pontos -> fim -> proximo_ponto = novo_ponto;	
+		lista_pontos -> fim = novo_ponto;
 	}
 
-	else{
-	
-		lista -> fim -> proximo_vertice = novo_vertice;	
-		lista -> fim = novo_vertice;
-
-	}
-
-	grafo_da_cidade -> nro_vertices += 1;
+	cidade -> qntd_pontos += 1;
 	printf("OK\n");
 
 	return;
 }
 
-//Para a lista de arestas.É a função TRECHO.
-void cadastrar_trecho( lista_aresta* lista_a, lista_vertice* lista_v,char* ponto_a, char* ponto_b, int peso)
+//Para a lista de trechos. Função TRECHO.
+void cadastrar_trecho( 
+	lista_trechos* trechos, 
+	lista_pontos* pontos,
+	char* ponto_a, 
+	char* ponto_b, 
+	int peso)
 {
 	//Criação de um vetor char para os pontos
-	char **pontos = malloc(2*sizeof(char**)); 
-	pontos[0] = ponto_a;
-	pontos[1] = ponto_b;
+	char **vetor_pontos = malloc(2*sizeof(char**)); 
+	vetor_pontos[0] = ponto_a;
+	vetor_pontos[1] = ponto_b;
 	
 	//Verificação se o tempo não é 0 ou negativo e se não há tentativa de criação de um laço.
-	if (peso <= 0 || strcmp(ponto_a,ponto_b) == 0)
+	if (peso <= 0 || strcmp(ponto_a, ponto_b) == 0)
 	{
 		printf("INVALIDO\n");
 		return;
 	}
 	
 	//Validação se os vértices (pontos) já foram cadastrados.
-	vertice** guard_aux = malloc(2*sizeof(vertice*));// Aproveitar o loop para a alocação dos vértices na aresta mais tarde.
+	ponto** guard_aux = malloc(2*sizeof(ponto*));// Aproveitar o loop para a alocação dos vértices na aresta mais tarde.
 	
-	for(int index_p = 0; index_p < 2; ++index_p)
+	for(int i = 0; i < 2; ++i)
 	{ 
-		no_vertice* no_aux = lista_v -> inicio;
+		no_ponto* no_aux = pontos -> inicio;
 
 		while (true)
 		{
@@ -131,60 +141,60 @@ void cadastrar_trecho( lista_aresta* lista_a, lista_vertice* lista_v,char* ponto
 				return;	
 			}
 			
-			if ( strcmp(no_aux -> vertice -> codigo,*(pontos + index_p)) == 0)
+			if (strcmp(no_aux -> ponto -> codigo,*(vetor_pontos + i)) == 0)
 			{
-				*(guard_aux + index_p) = no_aux -> vertice;
+				*(guard_aux + i) = no_aux -> ponto;
 				break;
 			}
 			
-			no_aux = no_aux -> proximo_vertice;
+			no_aux = no_aux -> proximo_ponto;
 		}
 	}
 
 	//verificação se não há tentativa de criação de arestas paralelas
-	no_aresta* no_aux = lista_a -> inicio;
+	no_trecho* no_aux = trechos -> inicio;
 
 	while (no_aux != NULL)
 	{
-		if ((strcmp(no_aux -> aresta -> pontos[0] -> codigo,ponto_a) == 0 && 
-		strcmp(no_aux -> aresta -> pontos[1] -> codigo,ponto_b) == 0) 
-		|| 
-		(strcmp(no_aux -> aresta -> pontos[0] -> codigo,ponto_b) && 
-		strcmp(no_aux -> aresta -> pontos[1] -> codigo,ponto_a) == 0))
+		if ((strcmp(no_aux -> trecho -> pontos[0] -> codigo,ponto_a) == 0 && 
+			strcmp(no_aux -> trecho -> pontos[1] -> codigo,ponto_b) == 0) 
+			|| 
+			(strcmp(no_aux -> trecho -> pontos[0] -> codigo,ponto_b) && 
+			strcmp(no_aux -> trecho -> pontos[1] -> codigo,ponto_a) == 0))
 		{
 			printf("DUPLICADO\n");
 			return;
 		}	
 		
-		no_aux = no_aux->proxima_aresta;
+		no_aux = no_aux->proximo_trecho;
 	}
 
 	free(no_aux);
 
 	//Inicialização do nó da aresta 
-	no_aresta* nova_aresta = malloc(sizeof(no_aresta));
-	nova_aresta -> aresta = malloc(sizeof(aresta));
+	no_trecho* novo_trecho = malloc(sizeof(no_trecho));
+	novo_trecho -> trecho = malloc(sizeof(trecho));
 	
-	nova_aresta -> aresta -> pontos = malloc(2*sizeof(vertice*));
-	nova_aresta -> aresta -> pontos[0] = *(guard_aux + 0);
-	nova_aresta -> aresta -> pontos[1] = *(guard_aux + 1);
+	novo_trecho -> trecho -> pontos = malloc(2*sizeof(ponto*));
+	novo_trecho -> trecho -> pontos[0] = *(guard_aux + 0);
+	novo_trecho -> trecho -> pontos[1] = *(guard_aux + 1);
 	
 	free(guard_aux);
 
-	nova_aresta -> aresta -> liberado = true;
-	nova_aresta -> aresta -> minutos = peso;
-	nova_aresta->proxima_aresta = NULL;
+	novo_trecho -> trecho -> liberado = true;
+	novo_trecho -> trecho -> minutos = peso;
+	novo_trecho->proximo_trecho = NULL;
 
-	if (lista_a -> inicio == NULL)
+	if (trechos -> inicio == NULL)
 	{
-		lista_a -> inicio = nova_aresta;
-		lista_a -> fim = nova_aresta;
+		trechos -> inicio = novo_trecho;
+		trechos -> fim = novo_trecho;
 	}
 
 	else
 	{
-		lista_a -> fim -> proxima_aresta = nova_aresta;	
-		lista_a -> fim = nova_aresta;
+		trechos -> fim -> proximo_trecho = novo_trecho;	
+		trechos -> fim = novo_trecho;
 	}
 
 	printf("OK\n");
@@ -193,20 +203,26 @@ void cadastrar_trecho( lista_aresta* lista_a, lista_vertice* lista_v,char* ponto
 }
 
 //Função que altera o estado da aresta(trecho)
-void alaga_ou_libera(lista_aresta* arestas, lista_vertice* vertices, char* ponto_a, char* ponto_b, bool libera)
+void alaga_ou_libera(
+	lista_trechos* trechos, 
+	//lista_pontos* pontos, 
+	char* ponto_a, 
+	char* ponto_b, 
+	bool libera)
 {
-	no_aresta* no_aux = arestas -> inicio;
+	no_trecho* no_aux = trechos -> inicio;
 	
 	while(no_aux != NULL)
 	{
-		if( (strcmp(no_aux -> aresta -> pontos[0] -> codigo,ponto_a) == 0 && 
-		strcmp(no_aux -> aresta -> pontos[1] -> codigo,ponto_b) == 0) || 
-		(strcmp(no_aux -> aresta -> pontos[0] -> codigo,ponto_b) == 0 
-		&& strcmp(no_aux -> aresta -> pontos[1] -> codigo,ponto_a)) == 0)
+		if ((strcmp(no_aux -> trecho -> pontos[0] -> codigo,ponto_a) == 0 && 
+			strcmp(no_aux -> trecho -> pontos[1] -> codigo,ponto_b) == 0) 
+			|| 
+			(strcmp(no_aux -> trecho -> pontos[0] -> codigo,ponto_b) == 0 && 
+			strcmp(no_aux -> trecho -> pontos[1] -> codigo,ponto_a)) == 0)
 		{
-			if (no_aux -> aresta -> liberado != libera)
+			if (no_aux -> trecho -> liberado != libera)
 			{
-				no_aux -> aresta -> liberado = libera;
+				no_aux -> trecho -> liberado = libera;
 				printf("OK\n");
 				return;
 			}
@@ -216,11 +232,9 @@ void alaga_ou_libera(lista_aresta* arestas, lista_vertice* vertices, char* ponto
 				printf("JA\n");
 				return;
 			}
-		
 		}	
 	
-		no_aux = no_aux -> proxima_aresta;
-	
+		no_aux = no_aux -> proximo_trecho;
 	}
 
 	printf("NÃO EXISTE\n");
@@ -228,52 +242,50 @@ void alaga_ou_libera(lista_aresta* arestas, lista_vertice* vertices, char* ponto
 }
 
 //Funções de manipulação e interação com o grafo
-grafo* criar_grafo(void)
+cidade* criar_cidade(void)
 {
-	grafo* grafo_da_cidade = malloc(sizeof(grafo));
+	cidade* cidade = malloc(sizeof(cidade));
 	
-	grafo_da_cidade -> nro_vertices = 0;
-	grafo_da_cidade -> vertices = malloc(sizeof(vertice)); //Inicializados com 2 para uma margem
-	grafo_da_cidade -> arestas = malloc(sizeof(vertice));
+	cidade -> qntd_pontos = 0;
+	cidade -> pontos = malloc(sizeof(ponto)); //Inicializados com 2 para uma margem
+	cidade -> trechos = malloc(sizeof(ponto));
 
-	grafo_da_cidade->vertices->inicio = NULL;
-	grafo_da_cidade->vertices->fim = NULL;
+	cidade -> pontos -> inicio = NULL;
+	cidade -> pontos -> fim = NULL;
 
-	grafo_da_cidade->arestas->inicio = NULL;
-	grafo_da_cidade->arestas->fim = NULL;
+	cidade -> trechos -> inicio = NULL;
+	cidade -> trechos -> fim = NULL;
 
-	return grafo_da_cidade;
+	return cidade;
 }
 
-void libera_grafo(grafo* grafo_da_cidade)
+void liberar_cidade(cidade* cidade)
 {
-	free(grafo_da_cidade -> arestas);
-	free(grafo_da_cidade -> vertices);
-	free(grafo_da_cidade);
+	free(cidade -> trechos);
+	free(cidade -> pontos);
+	free(cidade);
 
 	return;
 }
 
 //Funções auxiliares para implementação do algoritmo de dijkstra
-
-void criar_vetor_vertices(grafo* grafo_da_cidade, vertice** vetor_vertices) 
+void criar_vetor_pontos(cidade* cidade, ponto** vetor_pontos) 
  {
- 	no_vertice* atual = grafo_da_cidade->vertices->inicio;
- 	int indice = 0;
+ 	no_ponto* atual = cidade -> pontos ->inicio;
+ 	int i = 0;
 
  	while (atual != NULL) 
  	{
- 		vetor_vertices[indice] = atual->vertice;
- 		indice++;
- 		atual = atual->proximo_vertice;
+ 		vetor_pontos[i++] = atual -> ponto;
+ 		atual = atual -> proximo_ponto;
  	}
  }
 
-int procurar_indice(vertice** vetor_vertices, int nro_vertices, const char* codigo) 
+int procurar_indice(ponto** vetor_pontos, int qntd_vertices, const char* codigo) 
 {
-	for (int i = 0; i < nro_vertices; i++) 
+	for (int i = 0; i < qntd_vertices; i++) 
 	{
-		if (strcmp(vetor_vertices[i]->codigo, codigo) == 0) 
+		if (strcmp(vetor_pontos[i] -> codigo, codigo) == 0) 
 		{
 			return i;
 		}
@@ -282,11 +294,11 @@ int procurar_indice(vertice** vetor_vertices, int nro_vertices, const char* codi
 	return -1;
 }
 
-int procurar_indice_ponteiro(vertice** vetor_vertices, int nro_vertices, vertice* ponto) 
+int procurar_indice_ponteiro(ponto** vetor_pontos, int qntd_vertices, ponto* ponto) 
 {
-	for (int i = 0; i < nro_vertices; i++) 
+	for (int i = 0; i < qntd_vertices; i++) 
 	{
-		if (vetor_vertices[i] == ponto) 
+		if (vetor_pontos[i] == ponto) 
 		{
 			return i;
 		}
@@ -294,22 +306,20 @@ int procurar_indice_ponteiro(vertice** vetor_vertices, int nro_vertices, vertice
 
 	return -1;
 }
-
 
 //Algoritmo de dijkstra e pilha de visitados.
-
 typedef struct NO_VISITADO
 {
-	vertice* vetor_v;
+	ponto* vetor_pontos;
 	struct NO_VISITADO* proximo_visitado;
 
 }no_visitado;
 
-int procura_menor_distancia( int* distancia, bool* visitado, int nro_vertices) 
+int procura_menor_distancia(int* distancia, bool* visitado, int qntd_vertices) 
 {
 	int menor = -1;
 
-	for (int i = 0; i < nro_vertices; i++)
+	for (int i = 0; i < qntd_vertices; i++)
 	{
 		if (distancia[i] != INT_MAX && !visitado[i])
 		{
@@ -324,23 +334,23 @@ int procura_menor_distancia( int* distancia, bool* visitado, int nro_vertices)
 }
 
 void menor_caminho(
-	grafo* grafo_da_cidade,
-	vertice** vetor_vertices,
+	cidade* cidade,
+	ponto** vetor_pontos,
 	int* anterior,
 	int* distancia,
 	int origem,
 	int destino,
 	bool contar_passos) 
 {
-	int nro_vertices = grafo_da_cidade->nro_vertices;
+	int qntd_pontos = cidade -> qntd_pontos;
 
-	bool* visitado = calloc(nro_vertices, sizeof(bool));
+	bool* visitado = calloc(qntd_pontos, sizeof(bool));
 
 	if (visitado == NULL)
 		exit(EXIT_FAILURE);
 
 	// Inicialização dos vetores
-	for (int i = 0; i < nro_vertices; i++) 
+	for (int i = 0; i < qntd_pontos; i++) 
 	{
 		anterior[i] = -1;
 		distancia[i] = INT_MAX;
@@ -348,9 +358,9 @@ void menor_caminho(
 
 	distancia[origem] = 0;
 
-	for (int i = 0; i < nro_vertices; i++) 
+	for (int i = 0; i < qntd_pontos; i++) 
 	{
-		int j = procura_menor_distancia(distancia, visitado, nro_vertices);
+		int j = procura_menor_distancia(distancia, visitado, qntd_pontos);
 
 		if (j == -1)
 			break;
@@ -360,29 +370,29 @@ void menor_caminho(
 		if (j == destino) 
 			break;
 
-		no_aresta* atual = grafo_da_cidade->arestas->inicio;
+		no_trecho* atual = cidade->trechos->inicio;
 
 		while (atual != NULL) 
 		{
-			aresta* trecho = atual->aresta;
+			trecho* trecho = atual->trecho;
 
 			if (!trecho->liberado) 
 			{
-				atual = atual->proxima_aresta;
+				atual = atual->proximo_trecho;
 				continue;
 			}
 
-			vertice* vizinho = NULL;
+			ponto* vizinho = NULL;
 
-			if (trecho->pontos[0] == vetor_vertices[j]) 
+			if (trecho->pontos[0] == vetor_pontos[j]) 
 				vizinho = trecho->pontos[1];
 
-			else if (trecho->pontos[1] == vetor_vertices[j])
+			else if (trecho->pontos[1] == vetor_pontos[j])
 					vizinho = trecho->pontos[0];
 
 			if (vizinho != NULL) 
 			{
-				int v = procurar_indice_ponteiro(vetor_vertices, nro_vertices,vizinho);
+				int v = procurar_indice_ponteiro(vetor_pontos, qntd_pontos,vizinho);
 
 				int peso;
 				if (contar_passos) 
@@ -400,7 +410,7 @@ void menor_caminho(
 				}
 			}
 
-			atual = atual->proxima_aresta;
+			atual = atual->proximo_trecho;
 		}
 	}
 
@@ -410,25 +420,25 @@ void menor_caminho(
 // Implementando PASSOS, TEMPO E ROTA
 
 //Funçoẽs auxiliares
-void imprimir_rota(vertice** vetor_vertices, int* anterior, int destino) 
+void imprimir_rota(ponto** vetor_pontos, int* anterior, int destino) 
 {
 	if (anterior[destino] != -1) 
 	{
-		imprimir_rota(vetor_vertices, anterior, anterior[destino]);
+		imprimir_rota(vetor_pontos, anterior, anterior[destino]);
 		printf(" ");
 	}
 
-	printf("%s", vetor_vertices[destino]->codigo);
+	printf("%s", vetor_pontos[destino]->codigo);
 }
 
 void consultar_caminho(
-	grafo* grafo_da_cidade,
+	cidade* cidade,
 	char* ponto_a,
 	char* ponto_b,
 	bool contar_passos,
 	bool mostrar_rota) 
 {
-	int n = grafo_da_cidade->nro_vertices;
+	int n = cidade -> qntd_pontos;
 
 	if (n == 0) 
 	{
@@ -436,33 +446,33 @@ void consultar_caminho(
 		return;
 	}
 
-	vertice** vetor_vertices = malloc(n * sizeof(vertice*));
+	ponto** vetor_pontos = malloc(n * sizeof(ponto*));
 
 	int* distancia = malloc(n * sizeof(int));
 	int* anterior = malloc(n * sizeof(int));
 
-	if (vetor_vertices == NULL ||
+	if (vetor_pontos == NULL ||
 		distancia == NULL ||
 		anterior == NULL) 
 	{
-		free(vetor_vertices);
+		free(vetor_pontos);
 		free(distancia);
 		free(anterior);
 
 		exit(EXIT_FAILURE);
 	}
 
-	criar_vetor_vertices(grafo_da_cidade, vetor_vertices);
+	criar_vetor_pontos(cidade, vetor_pontos);
 
-	int origem = procurar_indice(vetor_vertices, n, ponto_a);
+	int origem = procurar_indice(vetor_pontos, n, ponto_a);
 
-	int destino = procurar_indice(vetor_vertices, n, ponto_b);
+	int destino = procurar_indice(vetor_pontos, n, ponto_b);
 
 	if (origem == -1 || destino == -1)
 		printf("NÃO EXISTE\n");
 	else 
 	{
-		menor_caminho(grafo_da_cidade, vetor_vertices, anterior, distancia, origem, destino, contar_passos);
+		menor_caminho(cidade, vetor_pontos, anterior, distancia, origem, destino, contar_passos);
 
 		if (distancia[destino] == INT_MAX)
 			printf("SEM CAMINHO\n");
@@ -474,53 +484,55 @@ void consultar_caminho(
 			{
 				printf(" ");
 
-				imprimir_rota(vetor_vertices, anterior, destino);
+				imprimir_rota(vetor_pontos, anterior, destino);
 			}
 
 			printf("\n");
 		}
 	}
 
-	free(vetor_vertices);
+	free(vetor_pontos);
 	free(distancia);
 	free(anterior);
 }
 
-void passos(grafo* grafo_da_cidade, char* ponto_a, char* ponto_b) 
+void passos(cidade* cidade, char* ponto_a, char* ponto_b) 
 {
-	consultar_caminho(grafo_da_cidade, ponto_a, ponto_b, true, false);
+	consultar_caminho(cidade, ponto_a, ponto_b, true, false);
 }
 
-void tempo(grafo* grafo_da_cidade, char* ponto_a, char* ponto_b) 
+void tempo(cidade* cidade, char* ponto_a, char* ponto_b) 
 {
-  consultar_caminho(grafo_da_cidade, ponto_a, ponto_b, false, false);
+  consultar_caminho(cidade, ponto_a, ponto_b, false, false);
 }
 
-void rota(grafo* grafo_da_cidade, char* ponto_a, char* ponto_b) 
+void rota(cidade* cidade, char* ponto_a, char* ponto_b) 
 {
-	consultar_caminho(grafo_da_cidade, ponto_a, ponto_b, false, true);
+	consultar_caminho(cidade, ponto_a, ponto_b, false, true);
 }
 
-//void ubsprox() {}
+// void ubsprox(no_vertice* vertice) 
+// {
 
-void isolados(grafo* grafo_cidade, lista_vertice* vertices) 
+// }
+
+void isolados(cidade* cidade, lista_pontos* pontos) 
 {
 	int qntd = 0;
-	char codigos[grafo_cidade->nro_vertices];
+	char codigos[cidade -> qntd_pontos];
 	int i = 0;
 	
-	no_vertice* aux = vertices->inicio;
+	no_ponto* aux = pontos -> inicio;
 
 	while(aux != NULL)
 	{
-		if (aux->vertice->grau == 0)
+		if (aux -> ponto -> grau == 0)
 		{
+			codigos[i++] = *(aux -> ponto -> codigo);
 			qntd++;
-
-			codigos[i++] = *(aux->vertice->codigo);
 		}
 
-		aux->proximo_vertice;
+		aux = aux -> proximo_ponto;
 
 	}
 

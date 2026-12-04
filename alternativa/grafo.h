@@ -511,7 +511,7 @@ void isolados(grafo* grafo_cidade, lista_vertice* vertices)
 	
 	no_vertice* aux = vertices->inicio;
 
-	while(vertices->inicio != NULL)
+	while(aux != NULL)
 	{
 		if (aux->vertice->grau == 0)
 		{
@@ -519,12 +519,15 @@ void isolados(grafo* grafo_cidade, lista_vertice* vertices)
 
 			codigos[i++] = *(aux->vertice->codigo);
 		}
+
+		aux->proximo_vertice;
+
 	}
 
 	printf("Quantidade de isolados: %d\n", qntd);
 
 	for(int i = 0; i < qntd; i++) {
-		printf("%s", codigos[i]);
+		printf("%c", codigos[i]);
 	}
 }
 

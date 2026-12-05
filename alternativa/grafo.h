@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-//#include <stdbool.h> // O booleano fica mais legivel
+#include <stdbool.h> // O booleano fica mais legivel
 #include <string.h>
 #include <limits.h>
 
@@ -69,7 +69,7 @@ void cadastrar_ponto(
 
 	while (no_aux != NULL)
 	{
-		if ( strcmp(no_aux -> ponto -> codigo, novo_codigo) == 0)
+		if (strcmp(no_aux -> ponto -> codigo, novo_codigo) == 0)
 		{
 			printf("DUPLICADO\n");
 			return;
@@ -80,7 +80,21 @@ void cadastrar_ponto(
 	
 	//Inicialização e alocação de um novo vértice (ponto).
 	no_ponto* novo_ponto = malloc(sizeof(no_ponto));
+
+	if (novo_ponto == NULL) 
+	{
+		printf("Erro ao alocar no_ponto.\n");
+		exit(EXIT_FAILURE);
+	}
+
 	novo_ponto -> ponto = malloc(sizeof(ponto));
+
+	if (novo_ponto -> ponto == NULL) 
+	{
+		printf("Erro ao alocar ponto.\n");
+		free(novo_ponto);
+		exit(EXIT_FAILURE);
+	}
 	
 	novo_ponto -> ponto -> codigo = novo_codigo; 
 	novo_ponto -> ponto -> UBS = se_eh_UBS;
@@ -156,17 +170,17 @@ void cadastrar_trecho(
 
 	while (no_aux != NULL)
 	{
-		if ((strcmp(no_aux -> trecho -> pontos[0] -> codigo,ponto_a) == 0 && 
-			strcmp(no_aux -> trecho -> pontos[1] -> codigo,ponto_b) == 0) 
+		if ((strcmp(no_aux -> trecho -> pontos[0] -> codigo, ponto_a) == 0 && 
+			strcmp(no_aux -> trecho -> pontos[1] -> codigo, ponto_b) == 0) 
 			|| 
-			(strcmp(no_aux -> trecho -> pontos[0] -> codigo,ponto_b) && 
-			strcmp(no_aux -> trecho -> pontos[1] -> codigo,ponto_a) == 0))
+			(strcmp(no_aux -> trecho -> pontos[0] -> codigo, ponto_b) == 0 && 
+			strcmp(no_aux -> trecho -> pontos[1] -> codigo, ponto_a) == 0))
 		{
 			printf("DUPLICADO\n");
 			return;
 		}	
 		
-		no_aux = no_aux->proximo_trecho;
+		no_aux = no_aux -> proximo_trecho;
 	}
 
 	free(no_aux);
@@ -208,32 +222,27 @@ void alaga_ou_libera(
 	char* ponto_a, 
 	char* ponto_b, 
 	bool libera)
-{
-	no_trecho* no_aux = trechos -> inicio;
-	
-	while(no_aux != NULL)
-	{
-		if ((strcmp(no_aux -> trecho -> pontos[0] -> codigo,ponto_a) == 0 && 
-			strcmp(no_aux -> trecho -> pontos[1] -> codigo,ponto_b) == 0) 
-			|| 
-			(strcmp(no_aux -> trecho -> pontos[0] -> codigo,ponto_b) == 0 && 
-			strcmp(no_aux -> trecho -> pontos[1] -> codigo,ponto_a)) == 0)
+{	
+	for (no_trecho* no_aux = trechos -> inicio; no_aux != NULL; no_aux = no_aux -> proximo_trecho)
+	{	
+		char* codigo_a = no_aux -> trecho -> pontos[0] ->codigo;
+		char* codigo_b = no_aux -> trecho -> pontos[1] -> codigo;
+
+		if (!(strcmp(codigo_a, ponto_a) == 0 && strcmp(codigo_b, ponto_b) == 0) &&
+			!(strcmp(codigo_a, ponto_b) == 0 && strcmp(codigo_b, ponto_a) == 0))
 		{
-			if (no_aux -> trecho -> liberado != libera)
-			{
-				no_aux -> trecho -> liberado = libera;
-				printf("OK\n");
-				return;
-			}
-			
-			else
-			{
-				printf("JA\n");
-				return;
-			}
-		}	
+			continue;
+		}
 	
-		no_aux = no_aux -> proximo_trecho;
+		if (no_aux -> trecho -> liberado != libera)
+		{
+			no_aux -> trecho -> liberado = libera;
+			printf("OK\n");
+			return;
+		}
+	
+		printf("JA\n");
+		return;
 	}
 
 	printf("NAOEXISTE\n");
@@ -243,19 +252,19 @@ void alaga_ou_libera(
 //Funções de manipulação e interação com o grafo
 cidade* criar_cidade(void)
 {
-	cidade* cidade = malloc(sizeof(cidade));
+	cidade* grafo_cidade = malloc(sizeof(cidade));
 	
-	cidade -> qntd_pontos = 0;
-	cidade -> pontos = malloc(sizeof(ponto)); //Inicializados com 2 para uma margem
-	cidade -> trechos = malloc(sizeof(ponto));
+	grafo_cidade -> qntd_pontos = 0;
+	grafo_cidade -> pontos = malloc(sizeof(lista_pontos)); //Inicializados com 2 para uma margem
+	grafo_cidade -> trechos = malloc(sizeof(lista_trechos));
 
-	cidade -> pontos -> inicio = NULL;
-	cidade -> pontos -> fim = NULL;
+	grafo_cidade -> pontos -> inicio = NULL;
+	grafo_cidade -> pontos -> fim = NULL;
 
-	cidade -> trechos -> inicio = NULL;
-	cidade -> trechos -> fim = NULL;
+	grafo_cidade -> trechos -> inicio = NULL;
+	grafo_cidade -> trechos -> fim = NULL;
 
-	return cidade;
+	return grafo_cidade;
 }
 
 void liberar_cidade(cidade* cidade)
@@ -341,8 +350,10 @@ void menor_caminho(
 	bool* visitados = calloc(qntd_pontos, sizeof(bool));
 
 	if (visitados == NULL)
+	{
+		printf("Erro ao alocar vetor de visitados.\n");
 		exit(EXIT_FAILURE);
-
+	}
 	// Inicialização dos vetores
 	for (int i = 0; i < qntd_pontos; i++) 
 	{
@@ -386,7 +397,7 @@ void menor_caminho(
 
 			if (vizinho != NULL) 
 			{
-				int i_vizinho = procurar_indice_ponteiro(vetor_pontos, qntd_pontos,vizinho);
+				int i_vizinho = procurar_indice_ponteiro(vetor_pontos, qntd_pontos, vizinho);
 
 				int peso_trecho;
 		
@@ -458,6 +469,7 @@ void consultar_caminho(
 		distancia == NULL ||
 		anterior == NULL) 
 	{
+		printf("Erro ao alocar vetores auxiliares.\n");
 		liberar_auxiliares(vetor_pontos, distancia, anterior);
 
 		exit(EXIT_FAILURE);
@@ -516,6 +528,7 @@ void ubsprox(cidade* cidade, char* ponto_a)
 		distancias == NULL ||
 		anteriores == NULL) 
 	{
+		printf("Erro ao alocar vetores auxiliares.\n");
 		liberar_auxiliares(vetor_pontos, distancias, anteriores);
 
 		exit(EXIT_FAILURE);
@@ -549,7 +562,7 @@ void ubsprox(cidade* cidade, char* ponto_a)
 
 	for (int i = 0; i < qntd_pontos; i++) 
 	{
-		if (!vetor_pontos[i] -> UBS && distancias[i] == INT_MAX) 
+		if (!vetor_pontos[i] -> UBS || distancias[i] == INT_MAX) 
 			continue;
 
 		if (mais_proxima == -1 || distancias[i] < distancias[mais_proxima])
@@ -565,31 +578,106 @@ void ubsprox(cidade* cidade, char* ponto_a)
 	liberar_auxiliares(vetor_pontos, distancias, anteriores);
 }
 
-void isolados(cidade* cidade, lista_pontos* pontos) 
+void isolados(cidade* cidade) 
 {
-	int qntd = 0;
-	char codigos[cidade -> qntd_pontos];
-	int i = 0;
-	
-	no_ponto* aux = pontos -> inicio;
+	int qntd_pontos = cidade->qntd_pontos;
 
-	while(aux != NULL)
+	if (qntd_pontos == 0) 
 	{
-		if (aux -> ponto -> grau == 0)
+		printf("0\n");
+		return;
+	}
+
+	ponto** pontos = malloc(qntd_pontos * sizeof(ponto*));
+	bool* visitados = calloc(qntd_pontos, sizeof(bool));
+	int* fila = malloc(qntd_pontos * sizeof(int));
+	char** codigos = malloc(qntd_pontos * sizeof(char*));
+
+	if (pontos == NULL ||
+		visitados == NULL ||
+		fila == NULL ||
+		codigos == NULL) 
+	{	
+		printf("Erro ao alocar vetores auxiliares.\n");
+		free(pontos);
+		free(visitados);
+		free(fila);
+		free(codigos);
+
+		exit(EXIT_FAILURE);
+	}
+
+	criar_vetor_pontos(cidade, pontos);
+
+	int inicio = 0;
+	int fim = 0;
+
+	for (int i = 0; i < qntd_pontos; i++)
+	{	
+		if (pontos[i]->UBS)
 		{
-			codigos[i++] = *(aux -> ponto -> codigo);
-			qntd++;
+			visitados[i] = true;
+			fila[fim++] = i;
 		}
-
-		aux = aux -> proximo_ponto;
 	}
 
-	printf("Quantidade de isolados: %d\n", qntd);
-
-	for(int i = 0; i < qntd; i++) 
+	while (inicio < fim) 
 	{
-		printf("%c\n", codigos[i]);
+		int i_ponto = fila[inicio++];
+
+		for (no_trecho* trecho_atual = cidade->trechos->inicio; 
+			trecho_atual != NULL; 
+			trecho_atual = trecho_atual->proximo_trecho)
+		{
+			trecho* trecho = trecho_atual->trecho;
+
+			if (!trecho -> liberado) 
+				continue;
+
+			ponto* vizinho = NULL;
+
+			if (trecho->pontos[0] == pontos[i_ponto]) 
+				vizinho = trecho -> pontos[1];
+
+			else if (trecho -> pontos[1] == pontos[i_ponto])
+				vizinho = trecho -> pontos[0];
+
+			if (vizinho == NULL)
+				continue;
+		
+			int	i_vizinho = procurar_indice_ponteiro(pontos, qntd_pontos, vizinho);
+
+			if (!visitados[i_vizinho])
+			{
+				visitados[i_vizinho] = true;
+				fila[fim++] = i_vizinho;
+			}
+		}
 	}
+
+	int qntd_codigos = 0;
+
+	for (int i = 0; i < qntd_pontos; i++)
+	{
+		if (!visitados[i]) 
+		{
+			codigos[qntd_codigos++] = pontos[i]->codigo;
+		}
+	}
+
+	// Ordenar os códigos armazenados.
+
+	printf("%d", qntd_codigos);
+
+	for(int i = 0; i < qntd_codigos; i++) 
+	{
+		printf("%s\n", codigos[i]);
+	}
+
+	free(pontos);
+	free(visitados);
+	free(fila);
+	free(codigos);
 }
 
-//void criticos(){}62
+//void criticos(){}

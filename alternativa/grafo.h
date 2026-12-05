@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h> // O booleano fica mais legivel
+//#include <stdbool.h> // O booleano fica mais legivel
 #include <string.h>
 #include <limits.h>
 
@@ -111,7 +111,7 @@ void cadastrar_trecho(
 	lista_pontos* pontos,
 	char* ponto_a, 
 	char* ponto_b, 
-	int peso)
+	int minutos)
 {
 	//Criação de um vetor char para os pontos
 	char **vetor_pontos = malloc(2*sizeof(char**)); 
@@ -119,7 +119,7 @@ void cadastrar_trecho(
 	vetor_pontos[1] = ponto_b;
 	
 	//Verificação se o tempo não é 0 ou negativo e se não há tentativa de criação de um laço.
-	if (peso <= 0 || strcmp(ponto_a, ponto_b) == 0)
+	if (minutos <= 0 || strcmp(ponto_a, ponto_b) == 0)
 	{
 		printf("INVALIDO\n");
 		return;
@@ -137,7 +137,7 @@ void cadastrar_trecho(
 			if (no_aux == NULL)
 			{
 				free(guard_aux);
-				printf("NÃO EXISTE\n");
+				printf("NAOEXISTE\n");
 				return;	
 			}
 			
@@ -182,7 +182,7 @@ void cadastrar_trecho(
 	free(guard_aux);
 
 	novo_trecho -> trecho -> liberado = true;
-	novo_trecho -> trecho -> minutos = peso;
+	novo_trecho -> trecho -> minutos = minutos;
 	novo_trecho->proximo_trecho = NULL;
 
 	if (trechos -> inicio == NULL)
@@ -205,7 +205,6 @@ void cadastrar_trecho(
 //Função que altera o estado da aresta(trecho)
 void alaga_ou_libera(
 	lista_trechos* trechos, 
-	//lista_pontos* pontos, 
 	char* ponto_a, 
 	char* ponto_b, 
 	bool libera)
@@ -237,7 +236,7 @@ void alaga_ou_libera(
 		no_aux = no_aux -> proximo_trecho;
 	}
 
-	printf("NÃO EXISTE\n");
+	printf("NAOEXISTE\n");
 	return;
 }
 
@@ -307,23 +306,16 @@ int procurar_indice_ponteiro(ponto** vetor_pontos, int qntd_vertices, ponto* pon
 	return -1;
 }
 
-//Algoritmo de dijkstra e pilha de visitados.
-typedef struct NO_VISITADO
+//Algoritmo de dijkstra
+int procurar_menor_distancia(int* distancias, bool* visitados, int qntd_pontos) 
 {
-	ponto* vetor_pontos;
-	struct NO_VISITADO* proximo_visitado;
+	int menor = -1; // -1 pois nenhum ponto foi selecionado ainda
 
-}no_visitado;
-
-int procura_menor_distancia(int* distancia, bool* visitado, int qntd_vertices) 
-{
-	int menor = -1;
-
-	for (int i = 0; i < qntd_vertices; i++)
+	for (int i = 0; i < qntd_pontos; i++)
 	{
-		if (distancia[i] != INT_MAX && !visitado[i])
+		if (distancias[i] != INT_MAX && !visitados[i])
 		{
-			if (menor == -1 || distancia[i] < distancia[menor])
+			if (menor == -1 || distancias[i] < distancias[menor])
 			{
 				menor = i;
 			}
@@ -333,93 +325,96 @@ int procura_menor_distancia(int* distancia, bool* visitado, int qntd_vertices)
 	return menor;
 }
 
+//Processamento do dijkstra
 void menor_caminho(
 	cidade* cidade,
 	ponto** vetor_pontos,
-	int* anterior,
-	int* distancia,
+	int* anteriores,
+	int* distancias,
 	int origem,
 	int destino,
 	bool contar_passos) 
 {
 	int qntd_pontos = cidade -> qntd_pontos;
 
-	bool* visitado = calloc(qntd_pontos, sizeof(bool));
+	// Alocando memoria para vetor visitados e inicializando elementos com false
+	bool* visitados = calloc(qntd_pontos, sizeof(bool));
 
-	if (visitado == NULL)
+	if (visitados == NULL)
 		exit(EXIT_FAILURE);
 
 	// Inicialização dos vetores
 	for (int i = 0; i < qntd_pontos; i++) 
 	{
-		anterior[i] = -1;
-		distancia[i] = INT_MAX;
+		anteriores[i] = -1; // -1 pois ponto ainda é desconhecido
+		distancias[i] = INT_MAX; // INT_MAX pois caminho até o ponto ainda é desconhecido
 	}
 
-	distancia[origem] = 0;
+	distancias[origem] = 0;
 
 	for (int i = 0; i < qntd_pontos; i++) 
 	{
-		int j = procura_menor_distancia(distancia, visitado, qntd_pontos);
+		int i_ponto = procurar_menor_distancia(distancias, visitados, qntd_pontos);
 
-		if (j == -1)
+		if (i_ponto == -1)
 			break;
 
-		visitado[j] = true;
+		visitados[i_ponto] = true;
 
-		if (j == destino) 
+		if (i_ponto == destino) 
 			break;
 
-		no_trecho* atual = cidade->trechos->inicio;
+		no_trecho* trecho_atual = cidade -> trechos -> inicio;
 
-		while (atual != NULL) 
+		while (trecho_atual != NULL) 
 		{
-			trecho* trecho = atual->trecho;
+			trecho* trecho = trecho_atual -> trecho;
 
-			if (!trecho->liberado) 
+			if (!trecho -> liberado) 
 			{
-				atual = atual->proximo_trecho;
+				trecho_atual = trecho_atual->proximo_trecho;
 				continue;
 			}
 
 			ponto* vizinho = NULL;
 
-			if (trecho->pontos[0] == vetor_pontos[j]) 
-				vizinho = trecho->pontos[1];
+			if (trecho -> pontos[0] == vetor_pontos[i_ponto]) 
+				vizinho = trecho -> pontos[1];
 
-			else if (trecho->pontos[1] == vetor_pontos[j])
-					vizinho = trecho->pontos[0];
+			else if (trecho -> pontos[1] == vetor_pontos[i_ponto])
+				vizinho = trecho -> pontos[0];
 
 			if (vizinho != NULL) 
 			{
-				int v = procurar_indice_ponteiro(vetor_pontos, qntd_pontos,vizinho);
+				int i_vizinho = procurar_indice_ponteiro(vetor_pontos, qntd_pontos,vizinho);
 
-				int peso;
+				int peso_trecho;
+		
 				if (contar_passos) 
-    			peso = 1;
+    			peso_trecho = 1;
+
 				else 
-					peso = trecho->minutos;
+					peso_trecho = trecho -> minutos;
 
-				if (v != -1 &&
-						!visitado[v] &&
-						distancia[j] <= INT_MAX - peso &&
-						distancia[j] + peso < distancia[v]) {
-
-						distancia[v] = distancia[j] + peso;
-						anterior[v] = j;
+				if (i_vizinho != -1 &&
+					!visitados[i_vizinho] &&
+					distancias[i_ponto] <= INT_MAX - peso_trecho &&
+					distancias[i_ponto] + peso_trecho < distancias[i_vizinho]) 
+				{
+					distancias[i_vizinho] = distancias[i_ponto] + peso_trecho;
+					anteriores[i_vizinho] = i_ponto;
 				}
 			}
 
-			atual = atual->proximo_trecho;
+			trecho_atual = trecho_atual -> proximo_trecho;
 		}
 	}
 
-	free(visitado);
+	free(visitados);
 }
 
 // Implementando PASSOS, TEMPO E ROTA
 
-//Funçoẽs auxiliares
 void imprimir_rota(ponto** vetor_pontos, int* anterior, int destino) 
 {
 	if (anterior[destino] != -1) 
@@ -428,54 +423,61 @@ void imprimir_rota(ponto** vetor_pontos, int* anterior, int destino)
 		printf(" ");
 	}
 
-	printf("%s", vetor_pontos[destino]->codigo);
+	printf("%s", vetor_pontos[destino] -> codigo);
 }
 
+void liberar_auxiliares(ponto** vetor_pontos, int* distancias, int* anteriores)
+{
+	free(vetor_pontos);
+	free(distancias);
+	free(anteriores);
+}
+
+//Gerencia dijkstra e funções PASSOS, TEMPO E ROTA
 void consultar_caminho(
 	cidade* cidade,
 	char* ponto_a,
 	char* ponto_b,
-	bool contar_passos,
-	bool mostrar_rota) 
+	bool contar_passos, // True para mostrar o número de trechos de a ate b
+	bool mostrar_rota) // True para mostrar pontos do caminho de a ate b
 {
-	int n = cidade -> qntd_pontos;
+	int qntd_pontos = cidade -> qntd_pontos;
 
-	if (n == 0) 
+	if (qntd_pontos == 0) 
 	{
-		printf("NÃO EXISTE\n");
+		printf("NAOEXISTE\n");
 		return;
 	}
 
-	ponto** vetor_pontos = malloc(n * sizeof(ponto*));
+	ponto** vetor_pontos = malloc(qntd_pontos * sizeof(ponto*));
 
-	int* distancia = malloc(n * sizeof(int));
-	int* anterior = malloc(n * sizeof(int));
+	int* distancia = malloc(qntd_pontos * sizeof(int));
+	int* anterior = malloc(qntd_pontos * sizeof(int));
 
 	if (vetor_pontos == NULL ||
 		distancia == NULL ||
 		anterior == NULL) 
 	{
-		free(vetor_pontos);
-		free(distancia);
-		free(anterior);
+		liberar_auxiliares(vetor_pontos, distancia, anterior);
 
 		exit(EXIT_FAILURE);
 	}
 
 	criar_vetor_pontos(cidade, vetor_pontos);
 
-	int origem = procurar_indice(vetor_pontos, n, ponto_a);
+	int origem = procurar_indice(vetor_pontos, qntd_pontos, ponto_a);
 
-	int destino = procurar_indice(vetor_pontos, n, ponto_b);
+	int destino = procurar_indice(vetor_pontos, qntd_pontos, ponto_b);
 
 	if (origem == -1 || destino == -1)
-		printf("NÃO EXISTE\n");
+		printf("NAOEXISTE\n");
+
 	else 
 	{
 		menor_caminho(cidade, vetor_pontos, anterior, distancia, origem, destino, contar_passos);
 
 		if (distancia[destino] == INT_MAX)
-			printf("SEM CAMINHO\n");
+			printf("SEMCAMINHO\n");
 		else 
 		{
 			printf("%d", distancia[destino]);
@@ -491,30 +493,77 @@ void consultar_caminho(
 		}
 	}
 
-	free(vetor_pontos);
-	free(distancia);
-	free(anterior);
+	liberar_auxiliares(vetor_pontos, distancia, anterior);
 }
 
-void passos(cidade* cidade, char* ponto_a, char* ponto_b) 
+void ubsprox(cidade* cidade, char* ponto_a)
 {
-	consultar_caminho(cidade, ponto_a, ponto_b, true, false);
+	int qntd_pontos = cidade -> qntd_pontos;
+
+	if (qntd_pontos == 0) 
+	{
+		printf("NAOEXISTE\n");
+
+		return;
+	}
+
+ 	ponto** vetor_pontos = malloc(qntd_pontos * sizeof(ponto*));
+
+	int* distancias = malloc(qntd_pontos * sizeof(int));
+	int* anteriores = malloc(qntd_pontos * sizeof(int));
+
+	if (vetor_pontos == NULL ||
+		distancias == NULL ||
+		anteriores == NULL) 
+	{
+		liberar_auxiliares(vetor_pontos, distancias, anteriores);
+
+		exit(EXIT_FAILURE);
+	}
+
+	criar_vetor_pontos(cidade, vetor_pontos);
+
+	int origem = procurar_indice(vetor_pontos, qntd_pontos, ponto_a);
+
+	if (origem == -1) 
+	{
+		printf("NAOEXISTE\n");	
+
+		liberar_auxiliares(vetor_pontos, distancias, anteriores);
+
+		return;
+	}
+
+	if (vetor_pontos[origem] -> UBS) 
+	{
+		printf("%s 0\n", ponto_a);
+
+		liberar_auxiliares(vetor_pontos, distancias, anteriores);
+
+		return;
+	}
+
+	menor_caminho(cidade, vetor_pontos, anteriores, distancias, origem, -1, false);
+	
+	int mais_proxima = -1;
+
+	for (int i = 0; i < qntd_pontos; i++) 
+	{
+		if (!vetor_pontos[i] -> UBS && distancias[i] == INT_MAX) 
+			continue;
+
+		if (mais_proxima == -1 || distancias[i] < distancias[mais_proxima])
+			mais_proxima = i;
+	}
+
+	if (mais_proxima == -1) 
+		printf("NENHUMA\n");
+	
+	else
+		printf("%s %d\n", vetor_pontos[mais_proxima] -> codigo, distancias[mais_proxima]);
+
+	liberar_auxiliares(vetor_pontos, distancias, anteriores);
 }
-
-void tempo(cidade* cidade, char* ponto_a, char* ponto_b) 
-{
-  consultar_caminho(cidade, ponto_a, ponto_b, false, false);
-}
-
-void rota(cidade* cidade, char* ponto_a, char* ponto_b) 
-{
-	consultar_caminho(cidade, ponto_a, ponto_b, false, true);
-}
-
-// void ubsprox(no_vertice* vertice) 
-// {
-
-// }
 
 void isolados(cidade* cidade, lista_pontos* pontos) 
 {
@@ -533,16 +582,14 @@ void isolados(cidade* cidade, lista_pontos* pontos)
 		}
 
 		aux = aux -> proximo_ponto;
-
 	}
 
 	printf("Quantidade de isolados: %d\n", qntd);
 
-	for(int i = 0; i < qntd; i++) {
-		printf("%c", codigos[i]);
+	for(int i = 0; i < qntd; i++) 
+	{
+		printf("%c\n", codigos[i]);
 	}
 }
 
-
-
-
+//void criticos(){}62

@@ -215,7 +215,7 @@ void cadastrar_trecho(lista_trechos* trechos, lista_pontos* pontos,char* ponto_a
 }
 
 //Função que altera o estado da aresta(trecho)
-void alaga_ou_libera(lista_trechos* trechos, char* ponto_a, char* ponto_b, bool libera)
+void alagar_ou_liberar(lista_trechos* trechos, char* ponto_a, char* ponto_b, bool libera)
 {	
 	for (no_trecho* no_aux = trechos->inicio; no_aux != NULL; no_aux = no_aux->proximo_trecho)
 	{	
@@ -347,7 +347,7 @@ ponto* buscar_vizinho (trecho* trecho, ponto* ponto)
 	return NULL;
 }
 
-void menor_caminho(
+void dijkstra(
 	cidade* cidade, 
 	ponto** vetor_pontos, 
 	int* anteriores, 
@@ -474,7 +474,7 @@ void consultar_caminho(
 		printf("NAOEXISTE\n");
 	else 
 	{
-		menor_caminho(cidade, vetor_pontos, anterior, distancia, origem, destino, contar_passos);
+		dijkstra(cidade, vetor_pontos, anterior, distancia, origem, destino, contar_passos);
 
 		if (distancia[destino] == INT_MAX)
 			printf("SEMCAMINHO\n");
@@ -538,7 +538,7 @@ void ubsprox(cidade* cidade, char* ponto_a)
 		return;
 	}
 
-	menor_caminho(cidade, vetor_pontos, anteriores, distancias, origem, -1, false);
+	dijkstra(cidade, vetor_pontos, anteriores, distancias, origem, -1, false);
 	
 	int mais_proxima = -1;
 
@@ -557,6 +557,61 @@ void ubsprox(cidade* cidade, char* ponto_a)
 		printf("%s %d\n", vetor_pontos[mais_proxima] -> codigo, distancias[mais_proxima]);
 
 	liberar_auxiliares(vetor_pontos, distancias, anteriores);
+}
+
+void intercalar(
+	char** codigos, 
+	char** aux, 
+	int inicio, 
+	int meio, 
+	int fim)
+{
+	int inicio_v1 = inicio;
+	int inicio_v2 = meio + 1;
+	int pos = inicio;
+
+	while (inicio_v1 <= meio && inicio_v2 <= fim)
+	{
+		if (strcmp(codigos[inicio_v1], codigos[inicio_v2]) <= 0)
+			aux[pos++] = codigos[inicio_v1++];
+		else
+			aux[pos++] = codigos[inicio_v2++];
+	}
+
+	while (inicio_v1 <= meio)
+		aux[pos++] = codigos[inicio_v1++];
+
+	while (inicio_v2 <= fim)
+		aux[pos++] = codigos[inicio_v2++];
+
+	for (int i = inicio; i <= fim; i++)
+		codigos[i] = aux[i];
+}
+
+void merge_sort(char** codigos, char** aux, int inicio, int fim)
+{	
+	int meio;
+
+	if (inicio < fim)
+	{
+		meio = inicio + (fim - inicio) / 2;
+		merge_sort(codigos, aux, inicio, meio);
+		merge_sort(codigos, aux, meio + 1, fim);
+		intercalar(codigos, aux, inicio, meio, fim);
+	}
+}
+
+void ordenar_codigos(char** codigos, int qntd_codigos)
+{
+	if (qntd_codigos <= 1)
+		return;
+
+	char** aux = malloc(qntd_codigos * sizeof(char*));
+	verificar_memoria(aux != NULL);
+
+	merge_sort(codigos, aux, 0, qntd_codigos - 1);
+
+	free(aux);
 }
 
 void isolados(cidade* cidade) 
@@ -628,12 +683,10 @@ void isolados(cidade* cidade)
 	for (int i = 0; i < qntd_pontos; i++)
 	{
 		if (!visitados[i]) 
-		{
 			codigos[qntd_codigos++] = pontos[i]->codigo;
-		}
 	}
 
-	// Ordenar os códigos armazenados.
+	ordenar_codigos(codigos, qntd_codigos);
 
 	printf("%d\n", qntd_codigos);
 

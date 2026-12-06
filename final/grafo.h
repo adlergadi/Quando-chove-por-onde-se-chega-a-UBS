@@ -4,8 +4,6 @@
 #include <string.h>
 #include <limits.h>
   
-
-// Estruturas de dados do grafo
 typedef struct VIZINHANCA vizinhanca;
 
 typedef struct PONTO
@@ -15,7 +13,7 @@ typedef struct PONTO
   int grau;
   int id;
   vizinhanca* vizinhos;
-} ponto;    
+} ponto;
 
 typedef struct TRECHO
 {
@@ -65,7 +63,6 @@ cidade* criar_cidade(void)
   return grafo;
 }
 
-// Busca linear por codigo. O indice corresponde ao ID do ponto.
 int procurar_indice(cidade* cidade, char* codigo)
 {
   for (int i = 0; i < cidade->qntd_pontos; i++)
@@ -86,7 +83,6 @@ void cadastrar_ponto(cidade* cidade, char* codigo, bool se_eh_UBS)
     return;
   }
 
-  // Expande apenas o vetor de ponteiros, mantendo os pontos nos mesmos enderecos.
   if (cidade->qntd_pontos == cidade->capacidade)
   {
     if (cidade->capacidade > INT_MAX / 2)
@@ -122,7 +118,6 @@ void cadastrar_ponto(cidade* cidade, char* codigo, bool se_eh_UBS)
   printf("OK\n");
 }
 
-// Procura uma aresta somente entre os vizinhos do ponto A.
 trecho* procurar_trecho(ponto* a, ponto* b)
 {
   for (vizinhanca* ponto = a->vizinhos; ponto != NULL; ponto = ponto->proximo)
@@ -130,5 +125,185 @@ trecho* procurar_trecho(ponto* a, ponto* b)
     if (ponto->vizinho == b)
       return ponto->trecho;
   }
+
   return NULL;
+}
+
+void adicionar_vizinho(ponto* origem, ponto* vizinho, trecho* trecho)
+{
+  vizinhanca* ponto = malloc(sizeof(vizinhanca));
+  verificar_memoria(ponto != NULL);
+
+  ponto->vizinho = vizinho;
+  ponto->trecho = trecho;
+  ponto->proximo = origem->vizinhos;
+
+  origem->vizinhos = ponto;
+  origem->grau++;
+}
+
+void cadastrar_trecho(cidade* cidade, const char* ponto_a, const char* ponto_b, int minutos)
+{
+	if (minutos <= 0 || strcmp(ponto_a, ponto_b) == 0)
+	{
+		printf("INVALIDO\n");
+		return;
+	}
+
+	int a = procurar_indice(cidade, ponto_a);
+	int b = procurar_indice(cidade, ponto_b);
+
+	if (a == -1 || b == -1)
+	{
+		printf("NAOEXISTE\n");
+		return;
+	}
+
+	ponto* pa = cidade->pontos[a];
+	ponto* pb = cidade->pontos[b];
+	
+	if (procurar_trecho(pa, pb) != NULL)
+	{
+		printf("DUPLICADO\n");
+		return;
+	}
+
+	trecho* novo_trecho = malloc(sizeof(trecho));
+	verificar_memoria(novo_trecho != NULL);
+
+	novo_trecho->pontos[0] = pa;
+	novo_trecho->pontos[1] = pb;
+	novo_trecho->minutos = minutos;
+	novo_trecho->liberado = true;
+
+	novo_trecho->proximo = cidade->trechos;
+	cidade->trechos = novo_trecho;
+
+	adicionar_vizinho(pa, pb, novo_trecho);
+	adicionar_vizinho(pb, pa, novo_trecho);
+
+	printf("OK\n");
+}
+
+void alaga_ou_libera(cidade* cidade, char* ponto_a, char* ponto_b, bool libera)
+{
+	int a = procurar_indice(cidade, ponto_a);
+	int b = procurar_indice(cidade, ponto_b);
+	
+	if (a == -1 || b == -1)
+	{
+		printf("NAOEXISTE\n");
+		return;
+	}
+	
+	trecho* trecho = procurar_trecho(cidade->pontos[a], cidade->pontos[b]);
+	
+	if (trecho == NULL)
+		printf("NAOEXISTE\n");
+	else if (trecho->liberado == libera)
+		printf("JA\n");
+	else
+	{
+		trecho->liberado = libera;
+		printf("OK\n");
+	}
+}
+
+void liberar_cidade(cidade* cidade)
+{
+	for (int i = 0; i < cidade->qntd_pontos; i++)
+	{
+		ponto* ponto = cidade->pontos[i];
+
+		while (ponto->vizinhos != NULL)
+		{
+			vizinhanca* vizinho = ponto->vizinhos;
+			ponto->vizinhos = vizinho->proximo;
+
+			free(vizinho);
+		}
+
+		free(ponto->codigo);
+		free(ponto);
+	}
+
+	while (cidade->trechos != NULL)
+	{
+		trecho* trecho = cidade->trechos;
+		cidade->trechos = trecho->proximo;
+
+		free(trecho);
+	}
+
+	free(cidade->pontos);
+	free(cidade);
+}
+
+// Dijkstra
+int menor_distancia(int* distancias, bool* visitados, int qntd_pontos)
+{
+	int menor = -1;
+
+	for (int i = 0; i < qntd_pontos; i++)
+	{
+		if (!visitados[i] && distancias[i] != INT_MAX)
+		{
+			if (menor == -1 || distancias[i] < distancias[menor])
+				menor = i;
+		}
+	}
+    return menor;
+}
+
+int menor_caminho(cidade* cidade, int* anteriores, int* distancias, int origem, int destino, bool buscar_ubs)
+{
+	int qntd_p = cidade->qntd_pontos;
+
+	bool* visitados = calloc(qntd_p, sizeof(bool));
+	verificar_memoria(visitados != NULL);
+
+	for (int i = 0; i < qntd_p; i++)
+	{
+		anteriores[i] = -1;
+		distancias[i] = INT_MAX;
+	}
+
+	distancias[origem] = 0;
+	int menor = -1;
+	
+	for (int i = 0; i < qntd_p; i++)
+	{
+		int i_ponto = menor_distancia(distancias, visitados, qntd_p);
+
+		if (i_ponto == -1)
+			break;
+
+		visitados[i_ponto] = true;
+
+		if (i_ponto == destino || (buscar_ubs && cidade->pontos[i_ponto]->UBS))
+		{
+			menor = i_ponto;
+			break;
+		}
+
+		for (vizinhanca* ponto = cidade->pontos[i_ponto]->vizinhos; ponto != NULL; ponto = ponto->proximo)
+		{
+			if (!ponto->trecho->liberado)
+				continue;
+
+			int i_vizinho = ponto->vizinho->id;
+			int minutos = ponto->trecho->minutos;
+			
+			if (!visitados[i_vizinho] && distancias[i_ponto] <= INT_MAX - minutos &&
+					distancias[i_ponto] + minutos < distancias[i_vizinho])
+			{
+					distancias[i_vizinho] = distancias[i_ponto] + minutos;
+					anteriores[i_vizinho] = i_ponto;
+			}
+		}
+	}
+
+	free(visitados);
+	
+	return menor;
 }

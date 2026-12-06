@@ -63,7 +63,7 @@ cidade* criar_cidade(void)
   return grafo;
 }
 
-int procurar_indice(cidade* cidade, char* codigo)
+int procurar_indice(cidade* cidade, const char* codigo)
 {
   for (int i = 0; i < cidade->qntd_pontos; i++)
   {
@@ -144,18 +144,18 @@ void adicionar_vizinho(ponto* origem, ponto* vizinho, trecho* trecho)
 
 void cadastrar_trecho(cidade* cidade, const char* ponto_a, const char* ponto_b, int minutos)
 {
-	if (minutos <= 0 || strcmp(ponto_a, ponto_b) == 0)
-	{
-		printf("INVALIDO\n");
-		return;
-	}
-
 	int a = procurar_indice(cidade, ponto_a);
 	int b = procurar_indice(cidade, ponto_b);
 
 	if (a == -1 || b == -1)
 	{
 		printf("NAOEXISTE\n");
+		return;
+	}
+
+	if (minutos <= 0 || a == b)
+	{
+		printf("INVALIDO\n");
 		return;
 	}
 
@@ -185,7 +185,7 @@ void cadastrar_trecho(cidade* cidade, const char* ponto_a, const char* ponto_b, 
 	printf("OK\n");
 }
 
-void alaga_ou_libera(cidade* cidade, char* ponto_a, char* ponto_b, bool libera)
+void alagar_ou_liberar(cidade* cidade, char* ponto_a, char* ponto_b, bool libera)
 {
 	int a = procurar_indice(cidade, ponto_a);
 	int b = procurar_indice(cidade, ponto_b);
@@ -239,7 +239,6 @@ void liberar_cidade(cidade* cidade)
 	free(cidade);
 }
 
-// Dijkstra
 int menor_distancia(int* distancias, bool* visitados, int qntd_pontos)
 {
 	int menor = -1;
@@ -255,7 +254,7 @@ int menor_distancia(int* distancias, bool* visitados, int qntd_pontos)
     return menor;
 }
 
-int menor_caminho(cidade* cidade, int* anteriores, int* distancias, int origem, int destino, bool buscar_ubs)
+int dijkstra(cidade* cidade, int* anteriores, int* distancias, int origem, int destino, bool buscar_ubs)
 {
 	int qntd_p = cidade->qntd_pontos;
 
@@ -307,3 +306,238 @@ int menor_caminho(cidade* cidade, int* anteriores, int* distancias, int origem, 
 	
 	return menor;
 }
+
+//Busca em largura
+void busca_em_largura(cidade* cidade, int origem, int destino, int* distancias)
+{
+	int qntd_p = cidade->qntd_pontos;
+
+	if (qntd_p == 0)
+		return;
+
+	int* fila = malloc(qntd_p * sizeof(int));
+	verificar_memoria(fila != NULL);
+
+	int inicio = 0;
+	int fim = 0;
+	
+	for (int i = 0; i < qntd_p; i++)
+	{
+		distancias[i] = -1;
+
+		if (i == origem || (origem == -1 && cidade->pontos[i]->UBS))
+		{
+			distancias[i] = 0;
+			fila[fim++] = i;
+		}
+	}
+    
+	while (inicio < fim)
+	{
+		int i_ponto = fila[inicio++];
+	
+		if (i_ponto == destino)
+			break;
+	
+			for (vizinhanca* atual = cidade->pontos[i_ponto]->vizinhos;	atual != NULL; atual = atual->proximo)
+		{
+			int i_vizinho = atual->vizinho->id;
+
+			if (atual->trecho->liberado && distancias[i_vizinho] == -1)
+			{
+				distancias[i_vizinho] = distancias[i_ponto] + 1;
+				fila[fim++] = i_vizinho;
+			}
+		}
+	}
+
+	free(fila);
+}
+
+void imprimir_rota(ponto** pontos, int* anteriores, int destino)
+{
+	if (anteriores[destino] != -1)
+	{
+		imprimir_rota(pontos, anteriores, anteriores[destino]);
+		printf(" ");
+	}
+	printf("%s", pontos[destino]->codigo);
+}
+
+void consultar_caminho(cidade* cidade, char* ponto_a, char* ponto_b, bool contar_passos, bool mostrar_rota)
+{
+	int origem = procurar_indice(cidade, ponto_a);
+	int destino = procurar_indice(cidade, ponto_b);
+
+	if (origem == -1 || destino == -1)
+	{
+		printf("NAOEXISTE\n");
+		return;
+	}
+	
+	int qntd_p = cidade->qntd_pontos;
+
+	if (contar_passos)
+	{
+		int* distancias = malloc(qntd_p * sizeof(int));
+		verificar_memoria(distancias != NULL);
+
+		busca_em_largura(cidade, origem, destino, distancias);
+		
+		if (distancias[destino] == -1)
+			printf("SEMCAMINHO\n");
+		else
+			printf("%d\n", distancias[destino]);
+
+		free(distancias);
+		return;
+	}
+
+	int* distancias = malloc(qntd_p * sizeof(int));
+	verificar_memoria(distancias != NULL);
+
+	int* anteriores = malloc(qntd_p * sizeof(int));
+	verificar_memoria(anteriores != NULL);
+
+	dijkstra(cidade, anteriores, distancias, origem, destino, false);
+
+	if (distancias[destino] == INT_MAX)
+		printf("SEMCAMINHO\n");
+	else
+	{
+		printf("%d", distancias[destino]);
+	
+		if (mostrar_rota)
+		{
+			printf(" ");
+			imprimir_rota(cidade->pontos, anteriores, destino);
+		}
+		printf("\n");
+	}
+
+	free(distancias);
+	free(anteriores);
+}
+
+void consultar_ubsprox(cidade* cidade, const char* ponto_a)
+{
+	int origem = procurar_indice(cidade, ponto_a);
+
+	if (origem == -1)
+	{
+		printf("NAOEXISTE\n");
+		return;
+	}
+
+	int qntd_p = cidade->qntd_pontos;
+	
+	int* distancias = malloc(qntd_p * sizeof(int));
+	verificar_memoria(distancias != NULL);
+	
+	int* anteriores = malloc(qntd_p * sizeof(int));
+	verificar_memoria(anteriores != NULL);
+	
+	int mais_proxima = dijkstra(cidade, anteriores, distancias, origem, -1, true);
+
+	if (mais_proxima == -1)
+		printf("NENHUMA\n");
+	else
+		printf("%s %d\n", cidade->pontos[mais_proxima]->codigo, distancias[mais_proxima]);
+	
+	free(distancias);
+	free(anteriores);
+}
+
+void intercalar(
+	char** codigos, 
+	char** aux, 
+	int inicio, 
+	int meio, 
+	int fim)
+{
+	int inicio_v1 = inicio;
+	int inicio_v2 = meio + 1;
+	int pos = inicio;
+
+	while (inicio_v1 <= meio && inicio_v2 <= fim)
+	{
+		if (strcmp(codigos[inicio_v1], codigos[inicio_v2]) <= 0)
+			aux[pos++] = codigos[inicio_v1++];
+		else
+			aux[pos++] = codigos[inicio_v2++];
+	}
+
+	while (inicio_v1 <= meio)
+		aux[pos++] = codigos[inicio_v1++];
+
+	while (inicio_v2 <= fim)
+		aux[pos++] = codigos[inicio_v2++];
+
+	for (int i = inicio; i <= fim; i++)
+		codigos[i] = aux[i];
+}
+
+void merge_sort(char** codigos, char** aux, int inicio, int fim)
+{	
+	int meio;
+
+	if (inicio < fim)
+	{
+		meio = inicio + (fim - inicio) / 2;
+		merge_sort(codigos, aux, inicio, meio);
+		merge_sort(codigos, aux, meio + 1, fim);
+		intercalar(codigos, aux, inicio, meio, fim);
+	}
+}
+
+void ordenar_codigos(char** codigos, int qntd_codigos)
+{
+	if (qntd_codigos <= 1)
+		return;
+
+	char** aux = malloc(qntd_codigos * sizeof(char*));
+	verificar_memoria(aux != NULL);
+
+	merge_sort(codigos, aux, 0, qntd_codigos - 1);
+
+	free(aux);
+}
+
+void identificar_isolados(cidade* cidade)
+{
+	int qntd_p = cidade->qntd_pontos;
+
+	if (qntd_p == 0)
+	{
+		printf("0\n");
+		return;
+	}
+	
+	int* distancias = malloc(qntd_p * sizeof(int));
+	verificar_memoria(distancias != NULL);
+	
+	char** codigos = malloc(qntd_p * sizeof(char*));
+	verificar_memoria(codigos != NULL);
+
+	busca_em_largura(cidade, -1, -1, distancias);
+	
+	int qntd_codigos = 0;
+	
+	for (int i = 0; i < qntd_p; i++)
+	{
+		if (distancias[i] == -1)
+		codigos[qntd_codigos++] = cidade->pontos[i]->codigo;
+	}
+	
+	ordenar_codigos(codigos, qntd_p);
+
+	printf("%d\n", qntd_codigos);
+	
+	for (int i = 0; i < qntd_codigos; i++)
+		printf("%s\n", codigos[i]);
+	
+	free(distancias);
+	free(codigos);
+}
+
+// criticos

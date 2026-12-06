@@ -334,6 +334,19 @@ int procurar_menor_distancia(int* distancias, bool* visitados, int qntd_pontos)
 }
 
 //Processamento do dijkstra
+ponto* buscar_vizinho (trecho* trecho, ponto* ponto) 
+{
+	if (!trecho->liberado)
+		return NULL;
+
+	if (trecho->pontos[0] == ponto) 
+		return trecho->pontos[1];
+	else if (trecho->pontos[1] == ponto)
+		return trecho->pontos[0];
+
+	return NULL;
+}
+
 void menor_caminho(
 	cidade* cidade, 
 	ponto** vetor_pontos, 
@@ -370,44 +383,33 @@ void menor_caminho(
 		if (i_ponto == destino) 
 			break;
 
-		no_trecho* trecho_atual = cidade->trechos->inicio;
-
-		while (trecho_atual != NULL) 
+		for (no_trecho* trecho_atual = cidade->trechos->inicio; 
+			trecho_atual != NULL; 
+			trecho_atual = trecho_atual->proximo_trecho) 
 		{
 			trecho* trecho = trecho_atual->trecho;
 
-			if (!trecho->liberado) 
-			{
-				trecho_atual = trecho_atual->proximo_trecho;
+			ponto* vizinho = buscar_vizinho(trecho, vetor_pontos[i_ponto]);
+
+			if (vizinho == NULL) 
 				continue;
-			}
 
-			ponto* vizinho = NULL;
+			int i_vizinho = procurar_indice_ponteiro(vetor_pontos, qntd_pontos, vizinho);
 
-			if (trecho->pontos[0] == vetor_pontos[i_ponto]) 
-				vizinho = trecho->pontos[1];
-			else if (trecho->pontos[1] == vetor_pontos[i_ponto])
-				vizinho = trecho->pontos[0];
-
-			if (vizinho != NULL) 
-			{
-				int i_vizinho = procurar_indice_ponteiro(vetor_pontos, qntd_pontos, vizinho);
-
-				int peso_trecho;
+			int peso_trecho;
 		
-				if (contar_passos) 
-    			peso_trecho = 1;
-				else 
-					peso_trecho = trecho->minutos;
+			if (contar_passos) 
+				peso_trecho = 1;
+			else 
+				peso_trecho = trecho->minutos;
 
-				if (i_vizinho != -1 &&
-					!visitados[i_vizinho] &&
-					distancias[i_ponto] <= INT_MAX - peso_trecho &&
-					distancias[i_ponto] + peso_trecho < distancias[i_vizinho]) 
-				{
-					distancias[i_vizinho] = distancias[i_ponto] + peso_trecho;
-					anteriores[i_vizinho] = i_ponto;
-				}
+			if (i_vizinho != -1 &&
+				!visitados[i_vizinho] &&
+				distancias[i_ponto] <= INT_MAX - peso_trecho &&
+				distancias[i_ponto] + peso_trecho < distancias[i_vizinho]) 
+			{
+				distancias[i_vizinho] = distancias[i_ponto] + peso_trecho;
+				anteriores[i_vizinho] = i_ponto;
 			}
 
 			trecho_atual = trecho_atual->proximo_trecho;
@@ -604,15 +606,7 @@ void isolados(cidade* cidade)
 		{
 			trecho* trecho = trecho_atual->trecho;
 
-			if (!trecho->liberado) 
-				continue;
-
-			ponto* vizinho = NULL;
-
-			if (trecho->pontos[0] == pontos[i_ponto]) 
-				vizinho = trecho->pontos[1];
-			else if (trecho -> pontos[1] == pontos[i_ponto])
-				vizinho = trecho -> pontos[0];
+			ponto* vizinho = buscar_vizinho(trecho, pontos[i_ponto]);
 
 			if (vizinho == NULL)
 				continue;
@@ -621,7 +615,7 @@ void isolados(cidade* cidade)
 
 			if (i_vizinho != -1 && 
 				!visitados[i_vizinho] &&
-				fim <= qntd_pontos)
+				fim < qntd_pontos)
 			{
 				visitados[i_vizinho] = true;
 				fila[fim++] = i_vizinho;

@@ -496,7 +496,7 @@ void consultar_caminho(
 	liberar_auxiliares(vetor_pontos, distancia, anterior);
 }
 
-void ubsprox(cidade* cidade, char* ponto_a)
+void consultar_ubsprox(cidade* cidade, char* ponto_a)
 {
 	int qntd_pontos = cidade->qntd_pontos;
 
@@ -614,7 +614,7 @@ void ordenar_codigos(char** codigos, int qntd_codigos)
 	free(aux);
 }
 
-void isolados(cidade* cidade) 
+void identificar_isolados(cidade* cidade) 
 {
 	int qntd_pontos = cidade->qntd_pontos;
 

@@ -528,7 +528,7 @@ void identificar_isolados(cidade* cidade)
 		codigos[qntd_codigos++] = cidade->pontos[i]->codigo;
 	}
 	
-	ordenar_codigos(codigos, qntd_p);
+	ordenar_codigos(codigos, qntd_codigos);
 
 	printf("%d\n", qntd_codigos);
 	

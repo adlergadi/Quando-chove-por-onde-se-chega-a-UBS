@@ -2,6 +2,8 @@
 #include <ctype.h> //Espaços em branco
 #include <string.h> //Comparação entre strings
 #include <time.h>// Calcular o tempo do programa
+#include <sys/stat.h> //Consultar e manipular arquivos
+#include <errno.h> //Identificar motivo de erro
 
 #define VERSAO_PROGRAMA "final"
 
@@ -13,6 +15,35 @@ typedef struct {
 	int minutos;
 
 } entrada;
+
+FILE* abrir_medicao(void)
+{
+	// Cria a pasta caso ainda não exista
+	if (mkdir("medicoes", 0755) == -1 && errno != EEXIST)
+	{
+		perror("Erro ao criar pasta medicoes");
+		return NULL;
+	}
+
+	FILE* arquivo = fopen("medicoes/medicao.csv", "a+");
+
+	if (arquivo == NULL)
+	{
+		perror("Erro ao abrir arquivo CSV");
+		return NULL;
+	}
+
+	// Posiciona o cursor no final do arquivo
+	fseek(arquivo, 0, SEEK_END);
+
+	// Escreve o cabecalho somente se estiver vazio
+	if (ftell(arquivo) == 0)
+	{
+		fprintf(arquivo,"Arquivo;Versao;Execucao;Tempo_ms;Memoria_MB\n");
+	}
+
+	return arquivo;
+}
 
 //Lê a memória residente do processo a partir do /proc (Linux)
 double obter_memoria_mb(void)
@@ -63,7 +94,7 @@ int main(void){
 		exit(1);
 	}
 	
-	FILE* medicao = fopen("medicao.csv","a+");
+	FILE* medicao = abrir_medicao();
 	
 	entrada* entrada_aq = calloc(1,sizeof(entrada));
 	entrada_aq -> comando  = calloc(100,sizeof(char));
@@ -237,9 +268,10 @@ int main(void){
 
 		fprintf(medicao, "%s;%s;%d;%.3f;%.2f\n",
 			nome_do_arquivo, VERSAO_PROGRAMA, execucao,tempo_ms, memoria_mb);
+			
+		fclose(medicao);
 	}
 
-	fclose(medicao);
 
 	free(entrada_aq -> comando);
 	free(entrada_aq -> codigo_1);

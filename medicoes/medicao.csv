@@ -1,0 +1,7 @@
+Arquivo;Versao;Execucao;Tempo_ms;Memoria_MB
+testes/cargas/carga_01000.txt;alternativo;0;5568.53;2.3
+testes/cargas/carga_05000.txt;alternativo;0;148108.603;3.45
+testes/cargas/carga_20000.txt;alternativo;0;NAO_TERMINOU;NAO_TERMINOU
+testes/cargas/carga_05000.txt;final;0;764.040;3.37
+testes/cargas/carga_20000.txt;final;0;3221.672;7.41
+testes/cargas/carga_50000.txt;final;0;10442.957;15.77

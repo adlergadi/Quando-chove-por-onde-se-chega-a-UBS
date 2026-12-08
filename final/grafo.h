@@ -15,6 +15,14 @@ typedef struct PONTO
   vizinhanca* vizinhos;
 } ponto;
 
+typedef struct INDICE_PONTOS
+{
+	ponto** pontos;
+	int tamanho;
+	int capacidade;
+} indice_pontos;
+
+
 typedef struct TRECHO
 {
   bool liberado;
@@ -36,7 +44,18 @@ typedef struct CIDADE
   int capacidade;
   ponto** pontos;
   trecho* trechos;
+	indice_pontos* indice;
 } cidade;
+
+typedef struct FILA_PRIORIDADE
+{
+	int* vertices;
+	int* posicoes;
+	int* distancias;
+	int tamanho;
+	int capacidade;
+} fila_prioridade;
+
 
 void verificar_memoria(bool alocado)
 {
@@ -45,6 +64,86 @@ void verificar_memoria(bool alocado)
     printf("Erro ao alocar memoria.\n");
     exit(EXIT_FAILURE);
   }
+}
+
+indice_pontos* criar_indice(void)
+{
+	indice_pontos* indice = malloc(sizeof(indice_pontos));
+	verificar_memoria(indice != NULL);
+
+	indice->tamanho = 0;
+	indice->capacidade = 8;
+
+	indice->pontos = malloc(indice->capacidade * sizeof(ponto*));
+	verificar_memoria(indice->pontos != NULL);
+
+	return indice;
+}
+
+ponto* procurar_ponto(indice_pontos* indice, const char* codigo)
+{
+	int inicio = 0;
+	int fim = indice->tamanho - 1;
+
+	while (inicio <= fim)
+	{
+		int meio = inicio + (fim - inicio) / 2;
+
+		int comparacao = strcmp(indice->pontos[meio]->codigo,codigo);
+
+		if (comparacao == 0)
+			return indice->pontos[meio];
+
+		if (comparacao < 0)
+			inicio = meio + 1;
+		else
+			fim = meio - 1;
+	}
+
+	return NULL;
+}
+
+void inserir_indice(indice_pontos* indice, ponto* novo_ponto)
+{
+	if (indice->tamanho == indice->capacidade)
+	{
+		if (indice->capacidade > INT_MAX / 2)
+			exit(EXIT_FAILURE);
+
+		int nova_capacidade = indice->capacidade * 2;
+
+		ponto** novo_vetor = realloc(indice->pontos, nova_capacidade * sizeof(ponto*));
+
+		verificar_memoria(novo_vetor != NULL);
+
+		indice->pontos = novo_vetor;
+		indice->capacidade = nova_capacidade;
+	}
+
+	int inicio = 0;
+	int fim = indice->tamanho;
+
+	while (inicio < fim)
+	{
+		int meio = inicio + (fim - inicio) / 2;
+
+		if (strcmp(indice->pontos[meio]->codigo, novo_ponto->codigo) < 0)
+			inicio = meio + 1;
+		else
+			fim = meio;
+	}
+
+	for (int i = indice->tamanho; i > inicio; i--)
+		indice->pontos[i] = indice->pontos[i - 1];
+
+	indice->pontos[inicio] = novo_ponto;
+	indice->tamanho++;
+}
+
+void liberar_indice(indice_pontos* indice)
+{
+	free(indice->pontos);
+	free(indice);
 }
 
 cidade* criar_cidade(void)
@@ -56,23 +155,23 @@ cidade* criar_cidade(void)
   grafo->qntd_pontos = 0;
   grafo->capacidade = 8;
   grafo->trechos = NULL;
-  grafo->pontos = (ponto**)malloc(grafo->capacidade * sizeof(ponto*));
-
+  
+	grafo->pontos = (ponto**)malloc(grafo->capacidade * sizeof(ponto*));
   verificar_memoria(grafo->pontos != NULL);
+
+	grafo->indice = criar_indice();
 
   return grafo;
 }
 
 int procurar_indice(cidade* cidade, const char* codigo)
 {
-  for (int i = 0; i < cidade->qntd_pontos; i++)
-  {
-    char* codigo_atual = cidade->pontos[i]->codigo;
+  ponto* encontrado = procurar_ponto(cidade->indice, codigo);
 
-    if (strcmp(codigo_atual, codigo) == 0)
-      return i;
-  }
-  return -1;
+	if (encontrado == NULL)
+		return -1;
+
+	return encontrado->id;
 }
 
 void cadastrar_ponto(cidade* cidade, char* codigo, bool se_eh_UBS)
@@ -114,6 +213,7 @@ void cadastrar_ponto(cidade* cidade, char* codigo, bool se_eh_UBS)
   novo_ponto->vizinhos = NULL;
 
   cidade->pontos[cidade->qntd_pontos++] = novo_ponto;
+	inserir_indice(cidade->indice, novo_ponto);
 
   printf("OK\n");
 }
@@ -235,75 +335,235 @@ void liberar_cidade(cidade* cidade)
 		free(trecho);
 	}
 
+	liberar_indice(cidade->indice);
+
 	free(cidade->pontos);
 	free(cidade);
 }
 
-int menor_distancia(int* distancias, bool* visitados, int qntd_pontos)
+// Cria e inicializa o Min Heap
+fila_prioridade* criar_fila_prioridade(int capacidade, int* distancias)
 {
-	int menor = -1;
+	fila_prioridade* heap = malloc(sizeof(fila_prioridade));
+	verificar_memoria(heap != NULL);
 
-	for (int i = 0; i < qntd_pontos; i++)
-	{
-		if (!visitados[i] && distancias[i] != INT_MAX)
-		{
-			if (menor == -1 || distancias[i] < distancias[menor])
-				menor = i;
-		}
-	}
-    return menor;
+	heap->vertices = malloc(capacidade * sizeof(int));
+	verificar_memoria(heap->vertices != NULL);
+
+	heap->posicoes = malloc(capacidade * sizeof(int));
+	verificar_memoria(heap->posicoes != NULL);
+
+	heap->distancias = distancias;
+	heap->tamanho = 0;
+	heap->capacidade = capacidade;
+
+	for (int i = 0; i < capacidade; i++)
+		heap->posicoes[i] = -1;
+
+	return heap;
 }
 
-int dijkstra(cidade* cidade, int* anteriores, int* distancias, int origem, int destino, bool buscar_ubs)
+// Compara as prioridades de dois elementos
+bool comparar_prioridades(fila_prioridade* heap, int a, int b)
+{
+	int vertice_a = heap->vertices[a];
+	int vertice_b = heap->vertices[b];
+
+	int distancia_a = heap->distancias[vertice_a];
+	int distancia_b = heap->distancias[vertice_b];
+
+	if (distancia_a == distancia_b)
+		return vertice_a < vertice_b;
+
+	return distancia_a < distancia_b;
+}
+
+// Troca dois elementos e atualiza suas posições
+void trocar_vertices(fila_prioridade* heap, int a, int b)
+{
+	int aux = heap->vertices[a];
+
+	heap->vertices[a] = heap->vertices[b];
+	heap->vertices[b] = aux;
+
+	heap->posicoes[heap->vertices[a]] = a;
+	heap->posicoes[heap->vertices[b]] = b;
+}
+
+// Reorganiza o Heap de baixo para cima
+void subir_vertice(fila_prioridade* heap, int indice)
+{
+	while (indice > 0)
+	{
+		int pai = (indice - 1) / 2;
+
+		if (!comparar_prioridades(heap, indice, pai))
+			break;
+
+		trocar_vertices(heap, indice, pai);
+
+		indice = pai;
+	}
+}
+
+// Reorganiza o Heap de cima para baixo
+void descer_vertice(fila_prioridade* heap, int indice)
+{
+	while (indice < heap->tamanho / 2)
+	{
+		int menor = indice;
+		int esquerda = 2 * indice + 1;
+		int direita = 2 * indice + 2;
+
+		if (esquerda < heap->tamanho && comparar_prioridades(heap, esquerda, menor))
+			menor = esquerda;
+
+		if (direita < heap->tamanho && comparar_prioridades(heap, direita, menor))
+			menor = direita;
+
+		if (menor == indice)
+			break;
+
+		trocar_vertices(heap, indice, menor);
+
+		indice = menor;
+	}
+}
+
+void inserir_vertice(fila_prioridade* heap, int vertice)
+{
+	if (heap->tamanho == heap->capacidade)
+	{
+		printf("Heap cheio.\n");
+		exit(EXIT_FAILURE);
+	}
+
+	int indice = heap->tamanho++;
+
+	heap->vertices[indice] = vertice;
+	heap->posicoes[vertice] = indice;
+
+	subir_vertice(heap, indice);
+}
+
+// Remove e retorna o vértice de menor distância
+int remover_menor(fila_prioridade* heap)
+{
+	if (heap->tamanho == 0)
+		return -1;
+
+	int menor = heap->vertices[0];
+
+	heap->posicoes[menor] = -1;
+	heap->tamanho--;
+
+	if (heap->tamanho > 0)
+	{
+		heap->vertices[0] = heap->vertices[heap->tamanho];
+		heap->posicoes[heap->vertices[0]] = 0;
+
+		descer_vertice(heap, 0);
+	}
+
+	return menor;
+}
+
+// Insere ou atualiza um vértice cuja distância diminuiu
+void atualizar_prioridade(fila_prioridade* heap, int vertice)
+{
+	int posicao = heap->posicoes[vertice];
+
+	if (posicao == -1)
+		inserir_vertice(heap, vertice);
+	else
+		subir_vertice(heap, posicao);
+}
+
+void liberar_fila_prioridade(fila_prioridade* heap)
+{
+	free(heap->vertices);
+	free(heap->posicoes);
+	free(heap);
+}
+
+// Algoritmo de Dijkstra utilizando Min Heap
+int dijkstra(
+	cidade* cidade,
+	int* anteriores,
+	int* distancias,
+	int origem,
+	int destino,
+	bool buscar_ubs)
 {
 	int qntd_p = cidade->qntd_pontos;
+
+	if (origem < 0 || origem >= qntd_p)
+			return -1;
 
 	bool* visitados = calloc(qntd_p, sizeof(bool));
 	verificar_memoria(visitados != NULL);
 
+	// Inicialização dos vetores
 	for (int i = 0; i < qntd_p; i++)
 	{
-		anteriores[i] = -1;
-		distancias[i] = INT_MAX;
+			anteriores[i] = -1;
+			distancias[i] = INT_MAX;
 	}
 
-	distancias[origem] = 0;
-	int menor = -1;
-	
-	for (int i = 0; i < qntd_p; i++)
-	{
-		int i_ponto = menor_distancia(distancias, visitados, qntd_p);
+	fila_prioridade* heap = criar_fila_prioridade(qntd_p, distancias);
 
-		if (i_ponto == -1)
-			break;
+	distancias[origem] = 0;
+	inserir_vertice(heap, origem);
+
+	int menor = -1;
+
+	while (heap->tamanho > 0)
+	{
+		int i_ponto = remover_menor(heap);
 
 		visitados[i_ponto] = true;
 
+		// Verifica se encontrou o destino ou uma UBS
 		if (i_ponto == destino || (buscar_ubs && cidade->pontos[i_ponto]->UBS))
 		{
 			menor = i_ponto;
 			break;
 		}
 
-		for (vizinhanca* ponto = cidade->pontos[i_ponto]->vizinhos; ponto != NULL; ponto = ponto->proximo)
+		// Percorre os vizinhos do vértice atual
+		for (vizinhanca* atual = cidade->pontos[i_ponto]->vizinhos;
+			atual != NULL;
+			atual = atual->proximo)
 		{
-			if (!ponto->trecho->liberado)
+			if (!atual->trecho->liberado)
 				continue;
 
-			int i_vizinho = ponto->vizinho->id;
-			int minutos = ponto->trecho->minutos;
-			
-			if (!visitados[i_vizinho] && distancias[i_ponto] <= INT_MAX - minutos &&
-				distancias[i_ponto] + minutos < distancias[i_vizinho])
+			int i_vizinho = atual->vizinho->id;
+			int minutos = atual->trecho->minutos;
+
+			if (visitados[i_vizinho])
+				continue;
+
+			// Previne overflow na soma das distâncias
+			if (distancias[i_ponto] > INT_MAX - minutos)
+				continue;
+
+			int nova_distancia = distancias[i_ponto] + minutos;
+
+			// Relaxamento da aresta
+			if (nova_distancia < distancias[i_vizinho])
 			{
-				distancias[i_vizinho] = distancias[i_ponto] + minutos;
+				distancias[i_vizinho] = nova_distancia;
 				anteriores[i_vizinho] = i_ponto;
+
+				atualizar_prioridade(heap, i_vizinho);
 			}
 		}
 	}
 
+	liberar_fila_prioridade(heap);
 	free(visitados);
-	
+
 	return menor;
 }
 

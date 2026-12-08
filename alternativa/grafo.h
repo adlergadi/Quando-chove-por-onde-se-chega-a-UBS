@@ -15,6 +15,13 @@ typedef struct PONTO
 	int id;
 }ponto;
 
+typedef struct INDICE_PONTOS
+{
+	ponto** pontos;
+	int tamanho;
+	int capacidade;
+} indice_pontos;
+
 //Arestas
 typedef struct TRECHO
 {
@@ -34,6 +41,7 @@ typedef struct LISTA_PONTOS
 {
 	no_ponto* inicio;
 	no_ponto* fim;
+	indice_pontos* indice;
 }lista_pontos;
 
 typedef struct NO_TRECHO
@@ -65,33 +73,104 @@ void verificar_memoria(bool alocado)
   }
 }
 
+indice_pontos* criar_indice(void)
+{
+	indice_pontos* indice = malloc(sizeof(indice_pontos));
+	verificar_memoria(indice != NULL);
+
+	indice->tamanho = 0;
+	indice->capacidade = 8;
+
+	indice->pontos = malloc(indice->capacidade * sizeof(ponto*));
+	verificar_memoria(indice->pontos != NULL);
+
+	return indice;
+}
+
+ponto* busca_binaria(indice_pontos* indice, const char* codigo)
+{
+	int inicio = 0;
+	int fim = indice->tamanho - 1;
+
+	while (inicio <= fim)
+	{
+		int meio = inicio + (fim - inicio) / 2;
+
+		int comparacao = strcmp(indice->pontos[meio]->codigo,codigo);
+
+		if (comparacao == 0)
+			return indice->pontos[meio];
+
+		if (comparacao < 0)
+			inicio = meio + 1;
+		else
+			fim = meio - 1;
+	}
+
+	return NULL;
+}
+
+void inserir_indice(indice_pontos* indice, ponto* novo_ponto)
+{
+	if (indice->tamanho == indice->capacidade)
+	{
+		if (indice->capacidade > INT_MAX / 2)
+			exit(EXIT_FAILURE);
+
+		int nova_capacidade = indice->capacidade * 2;
+
+		ponto** novo_vetor = realloc(indice->pontos, nova_capacidade * sizeof(ponto*));
+
+		verificar_memoria(novo_vetor != NULL);
+
+		indice->pontos = novo_vetor;
+		indice->capacidade = nova_capacidade;
+	}
+
+	int inicio = 0;
+	int fim = indice->tamanho;
+
+	while (inicio < fim)
+	{
+		int meio = inicio + (fim - inicio) / 2;
+
+		if (strcmp(indice->pontos[meio]->codigo, novo_ponto->codigo) < 0)
+			inicio = meio + 1;
+		else
+			fim = meio;
+	}
+
+	for (int i = indice->tamanho; i > inicio; i--)
+		indice->pontos[i] = indice->pontos[i - 1];
+
+	indice->pontos[inicio] = novo_ponto;
+	indice->tamanho++;
+}
+
+void liberar_indice(indice_pontos* indice)
+{
+	free(indice->pontos);
+	free(indice);
+}
+
 //Funções para manipulção e interação com as listas
 
 //Para a lista de pontos. Função PONTO
 void cadastrar_ponto(cidade* cidade, lista_pontos* lista_pontos, char* novo_codigo, bool se_eh_UBS)
 {
-	//Verificação se já existe o vértice(ponto).
-	no_ponto* no_aux = lista_pontos->inicio;
+	if (busca_binaria(lista_pontos->indice, novo_codigo) != NULL)
+  {
+		printf("DUPLICADO\n");
+		return;
+  }
 
-	while (no_aux != NULL)
-	{
-		if (strcmp(no_aux->ponto->codigo, novo_codigo) == 0)
-		{
-			printf("DUPLICADO\n");
-			return;
-		}	
-	
-		no_aux = no_aux->proximo_ponto;
-	}
-	
-	//Inicialização e alocação de um novo vértice (ponto).
 	no_ponto* novo_ponto = malloc(sizeof(no_ponto));
 	verificar_memoria(novo_ponto != NULL);
 
 	novo_ponto->ponto = malloc(sizeof(ponto));
 	verificar_memoria(novo_ponto->ponto != NULL);
 
-	novo_ponto->ponto->codigo = novo_codigo; 
+	novo_ponto->ponto->codigo = novo_codigo;
 	novo_ponto->ponto->UBS = se_eh_UBS;
 	novo_ponto->ponto->grau = 0;
 	novo_ponto->ponto->id = cidade->qntd_pontos;
@@ -102,44 +181,32 @@ void cadastrar_ponto(cidade* cidade, lista_pontos* lista_pontos, char* novo_codi
 	{
 		lista_pontos->inicio = novo_ponto;
 		lista_pontos->fim = novo_ponto;
-	} 
+	}
 	else
 	{
-		lista_pontos->fim->proximo_ponto = novo_ponto;	
+		lista_pontos->fim->proximo_ponto = novo_ponto;
 		lista_pontos->fim = novo_ponto;
 	}
 
-	cidade -> qntd_pontos += 1;
-	printf("OK\n");
 
-	return;
+	inserir_indice(lista_pontos->indice, novo_ponto->ponto);
+
+	cidade->qntd_pontos++;
+
+	printf("OK\n");
 }
 
 //Para a lista de trechos. Função TRECHO.
 void cadastrar_trecho(
-	lista_trechos* trechos, 
-	lista_pontos* pontos,char* 
-	ponto_a, 
-	char* ponto_b, 
+	lista_trechos* trechos,
+	lista_pontos* pontos,
+	char* ponto_a,
+	char* ponto_b,
 	int minutos)
 {
-	ponto* pa = NULL;
-	ponto* pb = NULL;
+	ponto* pa = busca_binaria(pontos->indice, ponto_a);
 
-	// Procura os dois pontos em uma única passagem
-	for (no_ponto* atual = pontos->inicio;
-		atual != NULL;
-		atual = atual->proximo_ponto)
-	{
-		if (pa == NULL &&	strcmp(atual->ponto->codigo, ponto_a) == 0)
-			pa = atual->ponto;
-
-		if (pb == NULL && strcmp(atual->ponto->codigo, ponto_b) == 0)
-			pb = atual->ponto;
-
-		if (pa != NULL && pb != NULL)
-			break;	
-	}
+	ponto* pb = busca_binaria(pontos->indice, ponto_b);
 
 	if (pa == NULL || pb == NULL)
 	{
@@ -153,7 +220,7 @@ void cadastrar_trecho(
 		return;
 	}
 
-	// Verifica se o trecho já existe
+	// Verificação de trechos duplicados
 	for (no_trecho* atual = trechos->inicio;
 		atual != NULL;
 		atual = atual->proximo_trecho)
@@ -176,6 +243,7 @@ void cadastrar_trecho(
 
 	novo_trecho->trecho->pontos[0] = pa;
 	novo_trecho->trecho->pontos[1] = pb;
+
 	novo_trecho->trecho->liberado = true;
 	novo_trecho->trecho->minutos = minutos;
 
@@ -243,6 +311,7 @@ cidade* criar_cidade(void)
 
 	grafo_cidade->trechos->inicio = NULL;
 	grafo_cidade->trechos->fim = NULL;
+	grafo_cidade->pontos->indice = criar_indice();
 
 	return grafo_cidade;
 }
@@ -273,6 +342,7 @@ void liberar_cidade(cidade* cidade)
 
 		ponto_atual = proximo;
 	}
+	liberar_indice(cidade->pontos->indice);
 
 	free(cidade->trechos);
 	free(cidade->pontos);
@@ -292,17 +362,14 @@ void criar_vetor_pontos(cidade* cidade, ponto** vetor_pontos)
  	}
  }
 
-int procurar_indice(ponto** vetor_pontos, int qntd_vertices, char* codigo) 
+int procurar_indice(cidade* cidade, char* codigo) 
 {
-	for (int i = 0; i < qntd_vertices; i++) 
-	{
-		if (strcmp(vetor_pontos[i]->codigo, codigo) == 0) 
-		{
-			return i;
-		}
-	}
+	ponto* encontrado = busca_binaria(cidade->pontos->indice, codigo);
 
-	return -1;
+	if (encontrado == NULL)
+		return -1;
+
+	return encontrado->id;
 }
 
 //Algoritmo de dijkstra
@@ -455,9 +522,9 @@ void consultar_caminho(
 
 	criar_vetor_pontos(cidade, vetor_pontos);
 
-	int origem = procurar_indice(vetor_pontos, qntd_pontos, ponto_a);
+	int origem = procurar_indice(cidade, ponto_a);
 
-	int destino = procurar_indice(vetor_pontos, qntd_pontos, ponto_b);
+	int destino = procurar_indice(cidade, ponto_b);
 
 	if (origem == -1 || destino == -1)
 		printf("NAOEXISTE\n");
@@ -507,7 +574,7 @@ void consultar_ubsprox(cidade* cidade, char* ponto_a)
 
 	criar_vetor_pontos(cidade, vetor_pontos);
 
-	int origem = procurar_indice(vetor_pontos, qntd_pontos, ponto_a);
+	int origem = procurar_indice(cidade, ponto_a);
 
 	if (origem == -1) 
 	{

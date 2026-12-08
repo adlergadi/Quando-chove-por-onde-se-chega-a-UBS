@@ -116,79 +116,69 @@ void cadastrar_ponto(cidade* cidade, lista_pontos* lista_pontos, char* novo_codi
 }
 
 //Para a lista de trechos. Função TRECHO.
-void cadastrar_trecho(lista_trechos* trechos, lista_pontos* pontos,char* ponto_a, char* ponto_b, int minutos)
+void cadastrar_trecho(
+	lista_trechos* trechos, 
+	lista_pontos* pontos,char* 
+	ponto_a, 
+	char* ponto_b, 
+	int minutos)
 {
-	char* vetor_pontos[2] = {ponto_a, ponto_b} ; 
+	ponto* pa = NULL;
+	ponto* pb = NULL;
 
-	vetor_pontos[0] = ponto_a;
-	vetor_pontos[1] = ponto_b;
-	
-	if (minutos <= 0 || strcmp(ponto_a, ponto_b) == 0)
+	// Procura os dois pontos em uma única passagem
+	for (no_ponto* atual = pontos->inicio;
+		atual != NULL;
+		atual = atual->proximo_ponto)
+	{
+		if (pa == NULL &&	strcmp(atual->ponto->codigo, ponto_a) == 0)
+			pa = atual->ponto;
+
+		if (pb == NULL && strcmp(atual->ponto->codigo, ponto_b) == 0)
+			pb = atual->ponto;
+
+		if (pa != NULL && pb != NULL)
+			break;	
+	}
+
+	if (pa == NULL || pb == NULL)
+	{
+		printf("NAOEXISTE\n");
+		return;
+	}
+
+	if (minutos <= 0 || pa == pb)
 	{
 		printf("INVALIDO\n");
 		return;
 	}
-	
-	//Validação se os vértices (pontos) já foram cadastrados.
-	ponto* guard_aux[2] = {NULL, NULL};// Aproveitar o loop para a alocação dos vértices na aresta mais tarde.
-	
-	for(int i = 0; i < 2; ++i)
-	{ 
-		no_ponto* no_aux = pontos -> inicio;
 
-		while (true)
-		{
-			if (no_aux == NULL)
-			{
-				printf("NAOEXISTE\n");
-				return;	
-			}
-			
-			if (strcmp(no_aux->ponto->codigo,*(vetor_pontos + i)) == 0)
-			{
-				*(guard_aux + i) = no_aux->ponto;
-				break;
-			}
-			
-			no_aux = no_aux->proximo_ponto;
-		}
-	}
-
-	//verificação se não há tentativa de criação de arestas paralelas
-	no_trecho* no_aux = trechos->inicio;
-
-	while (no_aux != NULL)
+	// Verifica se o trecho já existe
+	for (no_trecho* atual = trechos->inicio;
+		atual != NULL;
+		atual = atual->proximo_trecho)
 	{
-		char* codigo_a = no_aux->trecho->pontos[0]->codigo;
-		char* codigo_b = no_aux->trecho->pontos[1]->codigo;
+		ponto* a = atual->trecho->pontos[0];
+		ponto* b = atual->trecho->pontos[1];
 
-		if ((strcmp(codigo_a, ponto_a) == 0 && 
-			strcmp(codigo_b, ponto_b) == 0) 
-			|| 
-			(strcmp(codigo_a, ponto_b) == 0 && 
-			strcmp(codigo_b, ponto_a) == 0))
+		if ((a == pa && b == pb) || (a == pb && b == pa))
 		{
 			printf("DUPLICADO\n");
 			return;
-		}	
-		
-		no_aux = no_aux->proximo_trecho;
+		}
 	}
 
-	free(no_aux);
-
-	//Inicialização do nó da aresta 
 	no_trecho* novo_trecho = malloc(sizeof(no_trecho));
 	verificar_memoria(novo_trecho != NULL);
 
 	novo_trecho->trecho = malloc(sizeof(trecho));
 	verificar_memoria(novo_trecho->trecho != NULL);
 
-	novo_trecho->trecho->pontos[0] = guard_aux[0];
-	novo_trecho->trecho->pontos[1] = guard_aux[1];
-
+	novo_trecho->trecho->pontos[0] = pa;
+	novo_trecho->trecho->pontos[1] = pb;
 	novo_trecho->trecho->liberado = true;
 	novo_trecho->trecho->minutos = minutos;
+
 	novo_trecho->proximo_trecho = NULL;
 
 	if (trechos->inicio == NULL)
@@ -196,16 +186,13 @@ void cadastrar_trecho(lista_trechos* trechos, lista_pontos* pontos,char* ponto_a
 		trechos->inicio = novo_trecho;
 		trechos->fim = novo_trecho;
 	}
-
 	else
 	{
-		trechos->fim -> proximo_trecho = novo_trecho;	
+		trechos->fim->proximo_trecho = novo_trecho;
 		trechos->fim = novo_trecho;
 	}
 
 	printf("OK\n");
-
-	return;
 }
 
 //Função que altera o estado da aresta(trecho)

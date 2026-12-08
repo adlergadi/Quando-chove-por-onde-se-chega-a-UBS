@@ -5,3 +5,4 @@ testes/cargas/carga_20000.txt;alternativo;0;NAO_TERMINOU;NAO_TERMINOU
 testes/cargas/carga_05000.txt;final;0;764.040;3.37
 testes/cargas/carga_20000.txt;final;0;3221.672;7.41
 testes/cargas/carga_50000.txt;final;0;10442.957;15.77
+testes/pequeno_criticos.txt;final;0;0.919;1.83

@@ -34,17 +34,11 @@ O sistema permite cadastrar pontos e trechos, bloquear ou liberar ruas, consulta
 │   └── grafo.h
 ├── medicoes/
 │   └── medicao.csv               
-└── testes/
-    ├── LEIA-ME.txt
-    ├── pequeno.txt
-    ├── pequeno_esperado.txt
-    ├── pequeno_criticos.txt
-    ├── pequeno_criticos_esperado.txt
-    └── cargas/
-        ├── carga_01000.txt
-        ├── carga_05000.txt
-        ├── carga_20000.txt
-        └── carga_50000.txt
+└── cargas/
+    ├── carga_01000.txt
+    ├── carga_05000.txt
+    ├── carga_20000.txt
+    └── carga_50000.txt
 ```
 
 ## Estruturas de dados

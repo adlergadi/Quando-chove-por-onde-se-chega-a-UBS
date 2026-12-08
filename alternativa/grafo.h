@@ -262,11 +262,34 @@ cidade* criar_cidade(void)
 
 void liberar_cidade(cidade* cidade)
 {
+	no_trecho* trecho_atual = cidade->trechos->inicio;
+
+	while (trecho_atual != NULL)
+	{
+		no_trecho* proximo = trecho_atual->proximo_trecho;
+
+		free(trecho_atual->trecho);
+		free(trecho_atual);
+
+		trecho_atual = proximo;
+	}
+
+	no_ponto* ponto_atual = cidade->pontos->inicio;
+
+	while (ponto_atual != NULL)
+	{
+		no_ponto* proximo = ponto_atual->proximo_ponto;
+
+		free(ponto_atual->ponto->codigo);
+		free(ponto_atual->ponto);
+		free(ponto_atual);
+
+		ponto_atual = proximo;
+	}
+
 	free(cidade->trechos);
 	free(cidade->pontos);
 	free(cidade);
-
-	return;
 }
 
 //Funções auxiliares para implementação do algoritmo de dijkstra

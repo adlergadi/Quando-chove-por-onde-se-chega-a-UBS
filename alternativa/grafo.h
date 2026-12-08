@@ -12,6 +12,7 @@ typedef struct PONTO
 	bool UBS;
 	char* codigo;
 	int grau; 
+	int id;
 }ponto;
 
 //Arestas
@@ -93,6 +94,7 @@ void cadastrar_ponto(cidade* cidade, lista_pontos* lista_pontos, char* novo_codi
 	novo_ponto->ponto->codigo = novo_codigo; 
 	novo_ponto->ponto->UBS = se_eh_UBS;
 	novo_ponto->ponto->grau = 0;
+	novo_ponto->ponto->id = cidade->qntd_pontos;
 
 	novo_ponto->proximo_ponto = NULL;
 
@@ -301,19 +303,6 @@ int procurar_indice(ponto** vetor_pontos, int qntd_vertices, char* codigo)
 	return -1;
 }
 
-int procurar_indice_ponteiro(ponto** vetor_pontos, int qntd_vertices, ponto* ponto) 
-{
-	for (int i = 0; i < qntd_vertices; i++) 
-	{
-		if (vetor_pontos[i] == ponto) 
-		{
-			return i;
-		}
-	}
-
-	return -1;
-}
-
 //Algoritmo de dijkstra
 int procurar_menor_distancia(int* distancias, bool* visitados, int qntd_pontos) 
 {
@@ -394,7 +383,7 @@ void dijkstra(
 			if (vizinho == NULL) 
 				continue;
 
-			int i_vizinho = procurar_indice_ponteiro(vetor_pontos, qntd_pontos, vizinho);
+			int i_vizinho = vizinho->id;
 
 			int peso_trecho;
 		
@@ -665,7 +654,7 @@ void identificar_isolados(cidade* cidade)
 			if (vizinho == NULL)
 				continue;
 		
-			int	i_vizinho = procurar_indice_ponteiro(pontos, qntd_pontos, vizinho);
+			int	i_vizinho = vizinho->id;
 
 			if (i_vizinho != -1 && 
 				!visitados[i_vizinho] &&

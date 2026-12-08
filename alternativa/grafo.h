@@ -118,8 +118,7 @@ void cadastrar_ponto(cidade* cidade, lista_pontos* lista_pontos, char* novo_codi
 //Para a lista de trechos. Função TRECHO.
 void cadastrar_trecho(lista_trechos* trechos, lista_pontos* pontos,char* ponto_a, char* ponto_b, int minutos)
 {
-	char** vetor_pontos = malloc(2*sizeof(char**)); 
-	verificar_memoria(vetor_pontos != NULL);
+	char* vetor_pontos[2] = {ponto_a, ponto_b} ; 
 
 	vetor_pontos[0] = ponto_a;
 	vetor_pontos[1] = ponto_b;
@@ -131,8 +130,7 @@ void cadastrar_trecho(lista_trechos* trechos, lista_pontos* pontos,char* ponto_a
 	}
 	
 	//Validação se os vértices (pontos) já foram cadastrados.
-	ponto** guard_aux = malloc(2*sizeof(ponto*));// Aproveitar o loop para a alocação dos vértices na aresta mais tarde.
-	verificar_memoria(guard_aux != NULL);
+	ponto* guard_aux[2] = {NULL, NULL};// Aproveitar o loop para a alocação dos vértices na aresta mais tarde.
 	
 	for(int i = 0; i < 2; ++i)
 	{ 
@@ -142,7 +140,6 @@ void cadastrar_trecho(lista_trechos* trechos, lista_pontos* pontos,char* ponto_a
 		{
 			if (no_aux == NULL)
 			{
-				free(guard_aux);
 				printf("NAOEXISTE\n");
 				return;	
 			}
@@ -192,8 +189,6 @@ void cadastrar_trecho(lista_trechos* trechos, lista_pontos* pontos,char* ponto_a
 
 	novo_trecho->trecho->pontos[0] = *(guard_aux + 0);
 	novo_trecho->trecho->pontos[1] = *(guard_aux + 1);
-	
-	free(guard_aux);
 
 	novo_trecho->trecho->liberado = true;
 	novo_trecho->trecho->minutos = minutos;

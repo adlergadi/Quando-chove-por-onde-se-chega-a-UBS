@@ -19,7 +19,7 @@ typedef struct PONTO
 typedef struct TRECHO
 {
 	bool liberado;
-	ponto** pontos; //Ponteiro que aponta para pontos que conectam o trecho
+	ponto* pontos[2]; //Ponteiro que aponta para pontos que conectam o trecho
 	int minutos; // Peso em minutos do trecho
 }trecho;
 
@@ -183,12 +183,9 @@ void cadastrar_trecho(lista_trechos* trechos, lista_pontos* pontos,char* ponto_a
 
 	novo_trecho->trecho = malloc(sizeof(trecho));
 	verificar_memoria(novo_trecho->trecho != NULL);
-	
-	novo_trecho->trecho->pontos = malloc(2*sizeof(ponto*));
-	verificar_memoria(novo_trecho->trecho->pontos != NULL);
 
-	novo_trecho->trecho->pontos[0] = *(guard_aux + 0);
-	novo_trecho->trecho->pontos[1] = *(guard_aux + 1);
+	novo_trecho->trecho->pontos[0] = guard_aux[0];
+	novo_trecho->trecho->pontos[1] = guard_aux[1];
 
 	novo_trecho->trecho->liberado = true;
 	novo_trecho->trecho->minutos = minutos;

@@ -107,7 +107,7 @@ void cadastrar_ponto(cidade* cidade, lista_pontos* lista_pontos, char* novo_codi
 		lista_pontos->fim = novo_ponto;
 	}
 
-	cidade->qntd_pontos += 1;
+	cidade -> qntd_pontos += 1;
 	printf("OK\n");
 
 	return;
@@ -411,8 +411,6 @@ void dijkstra(
 				distancias[i_vizinho] = distancias[i_ponto] + peso_trecho;
 				anteriores[i_vizinho] = i_ponto;
 			}
-
-			trecho_atual = trecho_atual->proximo_trecho;
 		}
 	}
 
@@ -557,6 +555,7 @@ void consultar_ubsprox(cidade* cidade, char* ponto_a)
 		printf("%s %d\n", vetor_pontos[mais_proxima] -> codigo, distancias[mais_proxima]);
 
 	liberar_auxiliares(vetor_pontos, distancias, anteriores);
+
 }
 
 void intercalar(

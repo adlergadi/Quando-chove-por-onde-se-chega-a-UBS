@@ -294,10 +294,10 @@ int dijkstra(cidade* cidade, int* anteriores, int* distancias, int origem, int d
 			int minutos = ponto->trecho->minutos;
 			
 			if (!visitados[i_vizinho] && distancias[i_ponto] <= INT_MAX - minutos &&
-					distancias[i_ponto] + minutos < distancias[i_vizinho])
+				distancias[i_ponto] + minutos < distancias[i_vizinho])
 			{
-					distancias[i_vizinho] = distancias[i_ponto] + minutos;
-					anteriores[i_vizinho] = i_ponto;
+				distancias[i_vizinho] = distancias[i_ponto] + minutos;
+				anteriores[i_vizinho] = i_ponto;
 			}
 		}
 	}
@@ -307,7 +307,6 @@ int dijkstra(cidade* cidade, int* anteriores, int* distancias, int origem, int d
 	return menor;
 }
 
-//Busca em largura
 void busca_em_largura(cidade* cidade, int origem, int destino, int* distancias)
 {
 	int qntd_p = cidade->qntd_pontos;
@@ -339,7 +338,7 @@ void busca_em_largura(cidade* cidade, int origem, int destino, int* distancias)
 		if (i_ponto == destino)
 			break;
 	
-			for (vizinhanca* atual = cidade->pontos[i_ponto]->vizinhos;	atual != NULL; atual = atual->proximo)
+		for (vizinhanca* atual = cidade->pontos[i_ponto]->vizinhos;	atual != NULL; atual = atual->proximo)
 		{
 			int i_vizinho = atual->vizinho->id;
 
@@ -539,5 +538,3 @@ void identificar_isolados(cidade* cidade)
 	free(distancias);
 	free(codigos);
 }
-
-// criticos

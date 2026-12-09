@@ -1,0 +1,35 @@
+
+#!/usr/bin/env bash
+
+set -e
+
+mkdir -p bin
+
+# Identificação do sistema operacional
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        extensao=".exe"
+        bibliotecas="-lpsapi"
+        ;;
+    *)
+        extensao=""
+        bibliotecas=""
+        ;;
+esac
+
+# Compilação
+gcc alternativa/main.c -o "bin/alternativa$extensao" $bibliotecas
+gcc final/main.c -o "bin/final$extensao" $bibliotecas
+
+# Execução das cargas
+for versao in alternativa final
+do
+    for carga in cargas/carga_*.txt
+    do
+        echo "Executando $versao - $carga"
+
+        printf '%s\n' "$carga" | "./bin/$versao$extensao"
+    done
+done
+
+echo "Execuções concluídas!"

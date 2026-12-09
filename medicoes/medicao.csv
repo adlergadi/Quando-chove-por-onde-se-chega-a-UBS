@@ -1,8 +1,9 @@
 Arquivo;Versao;Execucao;Tempo_ms;Memoria_MB
-testes/cargas/carga_01000.txt;alternativo;0;5568.53;2.3
-testes/cargas/carga_05000.txt;alternativo;0;148108.603;3.45
-testes/cargas/carga_20000.txt;alternativo;0;NAO_TERMINOU;NAO_TERMINOU
-testes/cargas/carga_05000.txt;final;0;764.040;3.37
-testes/cargas/carga_20000.txt;final;0;3221.672;7.41
-testes/cargas/carga_50000.txt;final;0;10442.957;15.77
-testes/pequeno_criticos.txt;final;0;0.919;1.83
+cargas/carga_01000.txt;alternativo;0;2616.828;2.3
+cargas/carga_05000.txt;alternativo;0;96814.723;3.46
+cargas/carga_20000.txt;alternativa;0;NAO_TERMINOU;NAO_TERMINOU
+cargas/carga_50000.txt;alternativa;0;NAO_TERMINOU;NAO_TERMINOU
+cargas/carga_01000.txt;final;0;104.067;2.21
+cargas/carga_05000.txt;final;0;772.665;3.38
+cargas/carga_20000.txt;final;0;2291.331;7.41
+cargas/carga_50000.txt;final;0;8551.162;15.77

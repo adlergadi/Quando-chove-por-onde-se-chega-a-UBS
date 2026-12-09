@@ -119,67 +119,67 @@ Ambas as versões solicitam o nome do arquivo de carga. Ao aparecer `->`, inform
 - Windows  
 ```bash
 # Compile as duas versões
-gcc alternativa/main.c -o alternativa.exe
-gcc final/main.c -o final.exe
+gcc alternativa/main.c -o alt.exe
+gcc final/main.c -o fin.exe
 
 # Execute
-./alternativa.exe 
-./final.exe
+.\alt.exe 
+.\fin.exe
 ```
 
 É possível passar o caminho pela entrada padrão:
 
 ```bash
-"cargas/carga_01000.txt" | ./alternativa.exe
-"cargas/carga_01000.txt" | ./final.exe
+"cargas/carga_01000.txt" | .\alt.exe
+"cargas/carga_01000.txt" | .\fin.exe
 ```
 
 Executar todas as cargas:
 
 ```bash
 #Alternativa
-gcc alternativa/main.c -o alternativa.exe
-"cargas/carga_01000.txt" | ./alternativa.exe
-"cargas/carga_05000.txt" | ./alternativa.exe
-"cargas/carga_20000.txt" | ./alternativa.exe
-"cargas/carga_50000.txt" | ./alternativa.exe
+gcc alternativa/main.c -o alt.exe
+"cargas/carga_01000.txt" | .\alt.exe
+"cargas/carga_05000.txt" | .\alt.exe
+"cargas/carga_20000.txt" | .\alt.exe
+"cargas/carga_50000.txt" | .\alt.exe
 
 #Final
-gcc final/main.c -o final.exe
-"cargas/carga_01000.txt" | ./final.exe
-"cargas/carga_05000.txt" | ./final.exe
-"cargas/carga_20000.txt" | ./final.exe
-"cargas/carga_50000.txt" | ./final.exe
+gcc final/main.c -o fin.exe
+"cargas/carga_01000.txt" | ./fin.exe
+"cargas/carga_05000.txt" | ./fin.exe
+"cargas/carga_20000.txt" | ./fin.exe
+"cargas/carga_50000.txt" | ./fin.exe
 ```
 
 - Linux
 
 ```bash
 # Compile as duas versões
-gcc alternativa/main.c -o alternativa
-gcc final/main.c -o final
+gcc alternativa/main.c -o alt
+gcc final/main.c -o fin
 
 # Execute
-./alternativa
-./final
+./alt
+./fin
 ```
 
 Executar todas as cargas:
 
 ```bash
 #Alternativa
-gcc alternativa/main.c -o alternativa
-printf 'cargas/carga_01000.txt\n' | ./alternativa
-printf 'cargas/carga_05000.txt\n' | ./alternativa
-printf 'cargas/carga_20000.txt\n' | ./alternativa
-printf 'cargas/carga_50000.txt\n' | ./alternativa
+gcc alternativa/main.c -o alt
+printf 'cargas/carga_01000.txt\n' | ./alt
+printf 'cargas/carga_05000.txt\n' | ./alt
+printf 'cargas/carga_20000.txt\n' | ./alt
+printf 'cargas/carga_50000.txt\n' | ./alt
 
 #Final
-gcc final/main.c -o final
-printf 'cargas/carga_01000.txt\n' | ./final
-printf 'cargas/carga_05000.txt\n' | ./final
-printf 'cargas/carga_20000.txt\n' | ./final
-printf 'cargas/carga_50000.txt\n' | ./final
+gcc final/main.c -o fin
+printf 'cargas/carga_01000.txt\n' | ./fin
+printf 'cargas/carga_05000.txt\n' | ./fin
+printf 'cargas/carga_20000.txt\n' | ./fin
+printf 'cargas/carga_50000.txt\n' | ./fin
 ```
 
 ---

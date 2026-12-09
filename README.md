@@ -146,10 +146,10 @@ gcc alternativa/main.c -o alt.exe
 
 #Final
 gcc final/main.c -o fin.exe
-"cargas/carga_01000.txt" | ./fin.exe
-"cargas/carga_05000.txt" | ./fin.exe
-"cargas/carga_20000.txt" | ./fin.exe
-"cargas/carga_50000.txt" | ./fin.exe
+"cargas/carga_01000.txt" | .\fin.exe
+"cargas/carga_05000.txt" | .\fin.exe
+"cargas/carga_20000.txt" | .\fin.exe
+"cargas/carga_50000.txt" | .\fin.exe
 ```
 
 - Linux

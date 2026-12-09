@@ -28,10 +28,12 @@ O sistema permite cadastrar pontos e trechos, bloquear ou liberar ruas, consulta
 ├── executar.txt                  
 ├── alternativa/
 │   ├── main.c
-│   └── grafo.h
+│   ├── grafo.h
+│   └── documentacao.md
 ├── final/
 │   ├── main.c
-│   └── grafo.h
+│   ├── grafo.h
+│   └── documentacao.md
 ├── medicoes/
 │   └── medicao.csv               
 └── cargas/

@@ -6,7 +6,7 @@ Projeto acadêmico do curso de Ciência da Computação que representa o bairro 
 
 O sistema permite cadastrar pontos e trechos, bloquear ou liberar ruas, consultar caminhos entre pontos, encontrar uma UBS próxima e identificar pontos sem acesso a qualquer UBS. O repositório contém duas implementações da mesma proposta, **`alternativa/`** e **`final/`**.
 
-## Especficações
+## Especificações
 
 - **Linguagem:**   
     C  
@@ -114,6 +114,25 @@ Ambas as versões utilizam a função `obter_memoria_mb()`, que:
 
 Execute os comandos **a partir da raiz do repositório**:
 
+### Execução automatizada
+
+O arquivo `executar.txt` contém um script responsável pela compilação das duas versões do projeto e pela execução automática de todas as cargas disponíveis no diretório `cargas/`.
+
+**Requisitos:**
+
+- GCC instalado e configurado.
+- Bash disponível no sistema.
+- No Windows, utilizar preferencialmente o terminal MSYS2 UCRT64.
+
+- Executar o terminal:
+
+```bash
+bash executar.txt
+```
+Os executáveis serão armazenados no diretório `bin/`, e os resultados das medições serão registrados no arquivo `medicoes/medicao.csv`.
+
+### Execução manual
+
 Ambas as versões solicitam o nome do arquivo de carga. Ao aparecer `->`, informe o caminho, por exemplo `cargas/carga_01000.txt`. 
 
 - Windows  
@@ -127,31 +146,6 @@ gcc final/main.c -o fin.exe
 .\fin.exe
 ```
 
-É possível passar o caminho pela entrada padrão:
-
-```bash
-"cargas/carga_01000.txt" | .\alt.exe
-"cargas/carga_01000.txt" | .\fin.exe
-```
-
-Executar todas as cargas:
-
-```bash
-#Alternativa
-gcc alternativa/main.c -o alt.exe
-"cargas/carga_01000.txt" | .\alt.exe
-"cargas/carga_05000.txt" | .\alt.exe
-"cargas/carga_20000.txt" | .\alt.exe
-"cargas/carga_50000.txt" | .\alt.exe
-
-#Final
-gcc final/main.c -o fin.exe
-"cargas/carga_01000.txt" | .\fin.exe
-"cargas/carga_05000.txt" | .\fin.exe
-"cargas/carga_20000.txt" | .\fin.exe
-"cargas/carga_50000.txt" | .\fin.exe
-```
-
 - Linux
 
 ```bash
@@ -163,25 +157,15 @@ gcc final/main.c -o fin
 ./alt
 ./fin
 ```
-
-Executar todas as cargas:
+É possível passar o caminho pela entrada padrão:
 
 ```bash
-#Alternativa
-gcc alternativa/main.c -o alt
-printf 'cargas/carga_01000.txt\n' | ./alt
-printf 'cargas/carga_05000.txt\n' | ./alt
-printf 'cargas/carga_20000.txt\n' | ./alt
-printf 'cargas/carga_50000.txt\n' | ./alt
+#Windows 
+"cargas/carga_01000.txt" | .\alt.exe
 
-#Final
-gcc final/main.c -o fin
+#Linux
 printf 'cargas/carga_01000.txt\n' | ./fin
-printf 'cargas/carga_05000.txt\n' | ./fin
-printf 'cargas/carga_20000.txt\n' | ./fin
-printf 'cargas/carga_50000.txt\n' | ./fin
 ```
-
 ---
 
 [Consultar versão alternativa](/alternativa/documentacao.md) | [Consultar a versão final](/final/documentacao.md)

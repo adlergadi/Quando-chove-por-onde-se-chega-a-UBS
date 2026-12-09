@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-A versão alternativa utiliza listas simplesmente encadeadas como estrutura principal, um índice auxiliar ordenado para localizar pontos e algoritmos de busca que percorrem a lista global de trechos. Ela serve como referência para a comparação com a implementação final.
+A versão alternativa serve como referência para a comparação com a implementação final. Ela utiliza listas simplesmente encadeadas como estrutura principal, um índice auxiliar ordenado para localizar pontos e algoritmos de busca que percorrem a lista global de trechos.
 
 ## Arquivos
 

@@ -122,9 +122,9 @@ gcc final/main.c -o final.exe
 ./final.exe
 ```
 
-Ambos os programas solicitam o nome do arquivo de carga. Ao aparecer `->`, informe o caminho, por exemplo `cargas/cargas_01000.txt`. É possível passar o caminho pela entrada padrão:
+Ambos os programas solicitam o nome do arquivo de carga. Ao aparecer `->`, informe o caminho, por exemplo `cargas/carga_01000.txt`. É possível passar o caminho pela entrada padrão:
 
 ```bash
-printf 'cargas/cargas_01000.txt\n' | ./alternativa.exe
-printf 'cargas/cargas_01000.txt\n' | ./final.exe
+printf 'cargas/carga_01000.txt\n' | ./alternativa.exe
+printf 'cargas/carga_01000.txt\n' | ./final.exe
 ```

@@ -114,6 +114,9 @@ Ambas as versões utilizam a função `obter_memoria_mb()`, que:
 
 Execute os comandos **a partir da raiz do repositório**:
 
+Ambas as versões solicitam o nome do arquivo de carga. Ao aparecer `->`, informe o caminho, por exemplo `cargas/carga_01000.txt`. 
+
+- Windows  
 ```bash
 # Compile as duas versões
 gcc alternativa/main.c -o alternativa.exe
@@ -124,28 +127,61 @@ gcc final/main.c -o final.exe
 ./final.exe
 ```
 
-Ambos os programas solicitam o nome do arquivo de carga. Ao aparecer `->`, informe o caminho, por exemplo `cargas/carga_01000.txt`. É possível passar o caminho pela entrada padrão:
+É possível passar o caminho pela entrada padrão:
 
 ```bash
-printf 'cargas/carga_01000.txt\n' | ./alternativa.exe
-printf 'cargas/carga_01000.txt\n' | ./final.exe
+"cargas/carga_01000.txt" | ./alternativa.exe
+"cargas/carga_01000.txt" | ./final.exe
 ```
 
 Executar todas as cargas:
 
 ```bash
 #Alternativa
-printf 'cargas/carga_01000.txt\n' | ./alternativa.exe
-printf 'cargas/carga_05000.txt\n' | ./alternativa.exe
-printf 'cargas/carga_20000.txt\n' | ./alternativa.exe
-printf 'cargas/carga_50000.txt\n' | ./alternativa.exe
+gcc alternativa/main.c -o alternativa.exe
+"cargas/carga_01000.txt" | ./alternativa.exe
+"cargas/carga_05000.txt" | ./alternativa.exe
+"cargas/carga_20000.txt" | ./alternativa.exe
+"cargas/carga_50000.txt" | ./alternativa.exe
 
 #Final
-printf 'cargas/carga_01000.txt\n' | ./final.exe
-printf 'cargas/carga_05000.txt\n' | ./final.exe
-printf 'cargas/carga_20000.txt\n' | ./final.exe
-printf 'cargas/carga_50000.txt\n' | ./final.exe
+gcc final/main.c -o final.exe
+"cargas/carga_01000.txt" | ./final.exe
+"cargas/carga_05000.txt" | ./final.exe
+"cargas/carga_20000.txt" | ./final.exe
+"cargas/carga_50000.txt" | ./final.exe
 ```
+
+- Linux
+
+```bash
+# Compile as duas versões
+gcc alternativa/main.c -o alternativa
+gcc final/main.c -o final
+
+# Execute
+./alternativa
+./final
+```
+
+Executar todas as cargas:
+
+```bash
+#Alternativa
+gcc alternativa/main.c -o alternativa
+printf 'cargas/carga_01000.txt\n' | ./alternativa
+printf 'cargas/carga_05000.txt\n' | ./alternativa
+printf 'cargas/carga_20000.txt\n' | ./alternativa
+printf 'cargas/carga_50000.txt\n' | ./alternativa
+
+#Final
+gcc final/main.c -o final
+printf 'cargas/carga_01000.txt\n' | ./final
+printf 'cargas/carga_05000.txt\n' | ./final
+printf 'cargas/carga_20000.txt\n' | ./final
+printf 'cargas/carga_50000.txt\n' | ./final
+```
+
 ---
 
 [Consultar versão alternativa](/alternativa/documentacao.md) | [Consultar a versão final](/final/documentacao.md)

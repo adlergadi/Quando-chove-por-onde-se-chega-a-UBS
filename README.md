@@ -110,7 +110,7 @@ Ambas as versões utilizam a função `obter_memoria_mb()`, que:
 
 ## Compilação e execução
 
-Execute os comandos **a partir da raiz do repositório**, em Linux:
+Execute os comandos **a partir da raiz do repositório**:
 
 ```bash
 # Compile as duas versões

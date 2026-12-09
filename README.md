@@ -128,3 +128,19 @@ Ambos os programas solicitam o nome do arquivo de carga. Ao aparecer `->`, infor
 printf 'cargas/carga_01000.txt\n' | ./alternativa.exe
 printf 'cargas/carga_01000.txt\n' | ./final.exe
 ```
+
+Executar todas as cargas:
+
+```bash
+#Alternativa
+printf 'cargas/carga_01000.txt\n' | ./alternativa.exe
+printf 'cargas/carga_05000.txt\n' | ./alternativa.exe
+printf 'cargas/carga_20000.txt\n' | ./alternativa.exe
+printf 'cargas/carga_50000.txt\n' | ./alternativa.exe
+
+#Final
+printf 'cargas/carga_01000.txt\n' | ./final.exe
+printf 'cargas/carga_05000.txt\n' | ./final.exe
+printf 'cargas/carga_20000.txt\n' | ./final.exe
+printf 'cargas/carga_50000.txt\n' | ./final.exe
+```

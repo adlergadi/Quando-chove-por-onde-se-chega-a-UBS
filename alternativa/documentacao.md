@@ -26,10 +26,10 @@ typedef struct PONTO
 } ponto;
 ```
 
-- `UBS`: indica se o ponto representa uma unidade de saúde.
-- `codigo`: identificação textual do ponto.
-- `grau`: indica quantas conexões o vértice faz, campo inicializado com zero;
-- `id`: identificador numérico sequencial, atribuído na ordem de cadastro, usado para acessar os vetores    auxiliares.
+- `UBS` indica se o ponto representa uma unidade de saúde.
+- `codigo` identificação textual do ponto.
+- `grau` indica quantas conexões o vértice faz, campo inicializado com zero;
+- `id` identificador numérico sequencial, atribuído na ordem de cadastro, usado para acessar os vetores    auxiliares.
 
 ### Lista encadeada de pontos
 
@@ -82,10 +82,10 @@ typedef struct INDICE_PONTOS
 
 O índice é um vetor dinâmico de ponteiros ordenado pelo código. Ele não duplica os objetos `ponto`.
 
-- `criar_indice()`: inicializa a capacidade em 8.
-- `procurar_ponto()`: localiza um código.
-- `inserir_indice()`: encontra a posição por busca binária e desloca os elementos seguintes. 
-- `procurar_indice()`: retorna o `id` do ponto localizado ou -1.
+- `criar_indice()` inicializa a capacidade em 8.
+- `procurar_ponto()` localiza um código.
+- `inserir_indice()` encontra a posição por busca binária e desloca os elementos seguintes. 
+- `procurar_indice()` retorna o `id` do ponto localizado ou -1.
 
 O índice ordenado por código é diferente do vetor auxiliar ordenado por ID. Por exemplo, se C, A e B forem cadastrados nessa ordem:
 
@@ -110,7 +110,7 @@ A cidade centraliza a quantidade de vértices e as duas listas.
 
 #### Cadastro e atualização do grafo
 
-`cadastrar_ponto()`
+- `cadastrar_ponto()`
 
 1. Consulta o índice para rejeitar códigos duplicados.
 2. Aloca o nó da lista e o objeto `ponto`.
@@ -120,7 +120,7 @@ A cidade centraliza a quantidade de vértices e as duas listas.
 
 O código recebido é armazenado diretamente no ponto, sem cópia. O `main.c` mantém esse buffer vivo após o cadastro e aloca outro para a próxima operação.
 
-`cadastrar_trecho()`
+- `cadastrar_trecho()`
 
 1. Localiza os extremos por busca binária.
 2. Valida sua existência.
@@ -129,7 +129,7 @@ O código recebido é armazenado diretamente no ponto, sem cópia. O `main.c` ma
 
 A duplicidade é verificada nos dois sentidos.
 
-`alagar_ou_liberar()`
+- `alagar_ou_liberar()`
 
 1. Percorre a lista global, comparando os códigos dos extremos nos dois sentidos. 
 2. Retorna `OK` se alterar o estado.
@@ -147,13 +147,13 @@ A duplicidade é verificada nos dois sentidos.
 | `anteriores` | ID do predecessor no caminho encontrado. |
 | `visitados` | Indica se o vértice já teve sua distância consolidada. |
 
-`criar_vetor_pontos()` - Percorre a lista de pontos e monta um vetor em ordem de cadastro, permitindo acesso direto ao vértice pelo ID durante as consultas. Esse vetor é reconstruído quando necessário.
+- `criar_vetor_pontos()` Percorre a lista de pontos e monta um vetor em ordem de cadastro, permitindo acesso direto ao vértice pelo ID durante as consultas. Esse vetor é reconstruído quando necessário.
 
 ### Dijkstra com seleção linear
 
-`procurar_menor_distancia()` - Percorre o vetor de distâncias para selecionar o vértice não visitado de menor distância finita.
+- `procurar_menor_distancia()` Percorre o vetor de distâncias para selecionar o vértice não visitado de menor distância finita.
 
-`buscar_vizinho()` - Identifica se um trecho liberado conecta o vértice atual a outro ponto.
+- `buscar_vizinho()` Identifica se um trecho liberado conecta o vértice atual a outro ponto.
 
 #### Funcionamento de `dijkstra()`:
 
@@ -165,10 +165,10 @@ A duplicidade é verificada nos dois sentidos.
 6. Relaxar as arestas: atualizar distância e predecessor quando encontrar um caminho menor, verificando antes o limite de `INT_MAX`.
 7. Repetir até atingir o destino ou esgotar os vértices alcançáveis.
 
-O parâmetro `contar_passos` determina o peso: 1 para `PASSOS` ou os minutos do trecho para `TEMPO`, `ROTA` e `UBSPROX`.
+- `contar_passos` determina o peso: 1 para `PASSOS` ou os minutos do trecho para `TEMPO`, `ROTA` e `UBSPROX`.
 
 **Exemplo:**  
-``` C
+``` text
 #Trechos
 A--B (4), B--C (2), A--C (9)
 ``` 
@@ -178,7 +178,7 @@ A--B (4), B--C (2), A--C (9)
 
 ### Reconstrução da rota
 
-`imprimir_rota()` 
+- `imprimir_rota()` 
 1. Segue recursivamente os anteriores, do destino até a origem. 
 2. Na volta da recursão, imprime os códigos na ordem correta. 
 3. O custo é proporcional à quantidade de vértices na rota.
@@ -186,7 +186,7 @@ A--B (4), B--C (2), A--C (9)
 
 ### UBS mais próxima
 
-`consultar_ubsprox()` 
+- `consultar_ubsprox()` 
 1. Verifica a origem, retorna distância zero quando ela própria é UBS e, nos demais casos, executa Dijkstra sem destino específico. 
 2. Percorre o vetor de pontos para selecionar a UBS alcançável de menor distância. 
 3. Em empate, mantém a primeira encontrada na ordem de cadastro. 
@@ -194,7 +194,7 @@ A--B (4), B--C (2), A--C (9)
 
 ### Identificação de isolados por busca em largura
 
-`identificar_isolados()`
+- `identificar_isolados()`
 1. Inicia uma busca em largura com todas as UBS simultaneamente. 
 2. Usa uma fila FIFO de IDs em vetor, um vetor de visitados e o vetor auxiliar de pontos. 
 3. Cada vértice é enfileirado no máximo uma vez, mas a lista global de trechos é percorrida para descobrir seus vizinhos.
@@ -204,12 +204,19 @@ A--B (4), B--C (2), A--C (9)
 
 ### Ordenação dos códigos (merge sort)
 
-`intercalar()`  
-`merge_sort()`  
-`ordenar_codigos()`  
+- `intercalar()`  
+- `merge_sort()`  
+- `ordenar_codigos()`  
 
 Ordenam os códigos dos isolados, com um vetor auxiliar de ponteiros.   
-A ordenação possui custo O(K log K) e memória auxiliar O(K), sendo K a quantidade de isolados.
+
+## Gerenciamento de memória
+
+- `malloc()`, `calloc()`, `realloc()` são usados para as estruturas dinâmicas 
+- `free()` libera os recursos. 
+- `verificar_memoria()` encerra a execução quando detecta falha de alocação nas rotinas que a utilizam.
+
+- `liberar_cidade()` libera objetos de trecho, nós da lista de trechos, códigos dos pontos, objetos de ponto, nós da lista de pontos, índice e estruturas principais. Os vetores de consulta são liberados ao fim das operações.
 
 ## Comandos implementados
 
@@ -224,7 +231,15 @@ A ordenação possui custo O(K log K) e memória auxiliar O(K), sendo K a quanti
 | UBSPROX a | `consultar_ubsprox()` | Responde o código da UBS mais próxima e quantos minutos até ela |
 | ISOLADOS | `identificar_isolados()` | Identifica a quantidade e códigos de pontos sem acesso a UBS |
 
-## Limitações e papel da versão alternativa
+## Resultados registrados
+
+| Carga | Versão | Tempo registrado (ms) | Memória registrada (MB) |
+| --- | --- | ---: | ---: |
+| 1.000 | Alternativa | 5.568,530 | 2,30 |
+| 5.000 | Alternativa | 148.108,603 | 3,45 |
+| 20.000 | Alternativa | NAO_TERMINOU | NAO_TERMINOU |
+
+## Considerações
 
 A vantagem desta versão é a simplicidade estrutural das listas e a centralização das arestas. Sua principal desvantagem é o custo de localizar vizinhos e de escolher o próximo vértice em Dijkstra. A versão final preserva o modelo do problema, mas substitui esses mecanismos por estruturas mais adequadas às consultas de caminhos.
 

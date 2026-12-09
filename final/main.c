@@ -4,6 +4,12 @@
 #include <time.h>// Calcular o tempo do programa
 #include <sys/stat.h> //Consultar e manipular arquivos
 #include <errno.h> //Identificar motivo de erro
+//Identifica compilação no windows
+#ifdef _WIN32 
+#include <direct.h>
+#include <windows.h>
+#include <psapi.h>
+#endif
 
 #define VERSAO_PROGRAMA "final"
 
@@ -19,7 +25,13 @@ typedef struct {
 FILE* abrir_medicao(void)
 {
 	// Cria a pasta caso ainda não exista
-	if (mkdir("medicoes", 0755) == -1 && errno != EEXIST)
+	#ifdef _WIN32
+		int resultado = _mkdir("medicoes");
+	#else
+    int resultado = mkdir("medicoes", 0755);
+	#endif
+    
+	if (resultado == -1 && errno != EEXIST)
 	{
 		perror("Erro ao criar pasta medicoes");
 		return NULL;
@@ -48,27 +60,38 @@ FILE* abrir_medicao(void)
 //Lê a memória residente do processo a partir do /proc (Linux)
 double obter_memoria_mb(void)
 {
-	FILE* status = fopen("/proc/self/status", "r");
+	#ifdef _WIN32
+		PROCESS_MEMORY_COUNTERS memoria;
 
-	if (status == NULL)
-		return -1.0;
+		if (!GetProcessMemoryInfo(GetCurrentProcess(), &memoria, sizeof(memoria)))
+			return -1.0;
 
-	char linha[256];
-	double memoria_mb = -1.0;
+		return memoria.WorkingSetSize / (1024.0 * 1024.0);
+	
+	#else
+		FILE* status = fopen("/proc/self/status", "r");
 
-	while (fgets(linha, sizeof linha, status) != NULL)
-	{
-		if (strncmp(linha, "VmRSS:", 6) == 0)
+		if (status == NULL)
+			return -1.0;
+
+		char linha[256];
+		double memoria_mb = -1.0;
+
+		while (fgets(linha, sizeof linha, status) != NULL)
 		{
-			long kb = 0;
-			sscanf(linha + 6, "%ld", &kb);
-			memoria_mb = kb / 1024.0;
-			break;
+			if (strncmp(linha, "VmRSS:", 6) == 0)
+			{
+				long kb = 0;
+				sscanf(linha + 6, "%ld", &kb);
+				memoria_mb = kb / 1024.0;
+				break;
+			}
 		}
-	}
 
-	fclose(status);
-	return memoria_mb;
+		fclose(status);
+
+		return memoria_mb;
+	#endif
 }
 
 int main(void){

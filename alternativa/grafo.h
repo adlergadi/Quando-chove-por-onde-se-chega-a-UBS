@@ -87,7 +87,7 @@ indice_pontos* criar_indice(void)
 	return indice;
 }
 
-ponto* busca_binaria(indice_pontos* indice, const char* codigo)
+ponto* procurar_ponto(indice_pontos* indice, const char* codigo)
 {
 	int inicio = 0;
 	int fim = indice->tamanho - 1;
@@ -158,7 +158,7 @@ void liberar_indice(indice_pontos* indice)
 //Para a lista de pontos. Função PONTO
 void cadastrar_ponto(cidade* cidade, lista_pontos* lista_pontos, char* novo_codigo, bool se_eh_UBS)
 {
-	if (busca_binaria(lista_pontos->indice, novo_codigo) != NULL)
+	if (procurar_ponto(lista_pontos->indice, novo_codigo) != NULL)
   {
 		printf("DUPLICADO\n");
 		return;
@@ -204,9 +204,9 @@ void cadastrar_trecho(
 	char* ponto_b,
 	int minutos)
 {
-	ponto* pa = busca_binaria(pontos->indice, ponto_a);
+	ponto* pa = procurar_ponto(pontos->indice, ponto_a);
 
-	ponto* pb = busca_binaria(pontos->indice, ponto_b);
+	ponto* pb = procurar_ponto(pontos->indice, ponto_b);
 
 	if (pa == NULL || pb == NULL)
 	{
@@ -364,7 +364,7 @@ void criar_vetor_pontos(cidade* cidade, ponto** vetor_pontos)
 
 int procurar_indice(cidade* cidade, char* codigo) 
 {
-	ponto* encontrado = busca_binaria(cidade->pontos->indice, codigo);
+	ponto* encontrado = procurar_ponto(cidade->pontos->indice, codigo);
 
 	if (encontrado == NULL)
 		return -1;

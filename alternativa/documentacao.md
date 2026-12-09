@@ -235,9 +235,10 @@ Ordenam os códigos dos isolados, com um vetor auxiliar de ponteiros.
 
 | Carga | Versão | Tempo registrado (ms) | Memória registrada (MB) |
 | --- | --- | ---: | ---: |
-| 1.000 | Alternativa | 5.568,530 | 2,30 |
-| 5.000 | Alternativa | 148.108,603 | 3,45 |
+| 1.000 | Alternativa | 2.616,83 | 2,3 |
+| 5.000 | Alternativa | 96.814,72 | 3,46 |
 | 20.000 | Alternativa | NAO_TERMINOU | NAO_TERMINOU |
+| 50.000 | Alternativa | NAO_TERMINOU | NAO_TERMINOU |
 
 ## Considerações
 

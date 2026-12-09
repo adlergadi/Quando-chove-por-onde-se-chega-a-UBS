@@ -84,12 +84,14 @@ Arquivo | Versao | Execucao | Tempo_ms | Memoria_MB
 
 | Carga | Versão | Tempo registrado (ms) | Memória registrada (MB) |
 | --- | --- | ---: | ---: |
-| 1.000 | Alternativa | 5.568,530 | 2,30 |
-| 5.000 | Alternativa | 148.108,603 | 3,45 |
+| 1.000 | Alternativa | 2.616,83 | 2,3 |
+| 5.000 | Alternativa | 96.814,72 | 3,46 |
 | 20.000 | Alternativa | NAO_TERMINOU | NAO_TERMINOU |
-| 5.000 | Final | 764,040 | 3,37 |
-| 20.000 | Final | 3.221,672 | 7,41 |
-| 50.000 | Final | 10.442,957 | 15,77 |
+| 50.000 | Alternativa | NAO_TERMINOU | NAO_TERMINOU |
+| 1.000 | Final | 104,07 | 2,21 |
+| 5.000 | Final | 772,66 | 3,38 |
+| 20.000 | Final | 2.291,33 | 7,41 |
+| 50.000 | Final | 8.551,16 | 15,77 |
 
 ### Metodologia de medição
 
@@ -144,3 +146,6 @@ printf 'cargas/carga_05000.txt\n' | ./final.exe
 printf 'cargas/carga_20000.txt\n' | ./final.exe
 printf 'cargas/carga_50000.txt\n' | ./final.exe
 ```
+---
+
+[Consultar versão alternativa](/alternativa/documentacao.md) | [Consultar a versão final](/final/documentacao.md)

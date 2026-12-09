@@ -307,9 +307,10 @@ Ordenam os códigos dos isolados, com um vetor auxiliar de ponteiros.
 
 | Carga | Tempo registrado (ms) | Memória residente (MiB) |
 | --- | ---: | ---: |
-| 5.000 | 764,040 | 3,37 |
-| 20.000 | 3.221,672 | 7,41 |
-| 50.000 | 10.442,957 | 15,77 |
+| 1.000 | Final | 104,07 | 2,21 |
+| 5.000 | Final | 772,66 | 3,38 |
+| 20.000 | Final | 2.291,33 | 7,41 |
+| 50.000 | Final | 8.551,16 | 15,77 |
 
 ## Considerações 
 

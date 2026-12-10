@@ -301,7 +301,6 @@ int main(void){
 	free(entrada_aq -> codigo_2);
 	free(entrada_aq);
 
-	liberar_cidade(grafo_da_cidade);//Liberado o grafo
-	
+	liberar_cidade(grafo_da_cidade);
 	return 0;
 }

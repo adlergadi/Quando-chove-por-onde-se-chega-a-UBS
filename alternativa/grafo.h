@@ -1,12 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h> // O booleano fica mais legivel
-#include <string.h>
+#include <stdbool.h> 
 #include <limits.h>
 
-//Estrutura de dados para o grafo
-
-//Vertices
 typedef struct PONTO
 {
 	bool UBS;
@@ -22,15 +18,13 @@ typedef struct INDICE_PONTOS
 	int capacidade;
 } indice_pontos;
 
-//Arestas
 typedef struct TRECHO
 {
 	bool liberado;
-	ponto* pontos[2]; //Ponteiro que aponta para pontos que conectam o trecho
-	int minutos; // Peso em minutos do trecho
+	ponto* pontos[2]; 
+	int minutos; 
 }trecho;
 
-//Estruturas de dados para as listas de pontos e trechos
 typedef struct NO_PONTO
 {
 	ponto* ponto;
@@ -56,12 +50,11 @@ typedef struct LISTA_TRECHOS
 	no_trecho* fim;
 }lista_trechos;
 
-//Grafo da cidade
 typedef struct CIDADE
 {
 	unsigned qntd_pontos;
-	lista_pontos* pontos; //Organizada em lista
-	lista_trechos* trechos; //Organizada em lista
+	lista_pontos* pontos; 
+	lista_trechos* trechos; 
 }cidade;
 
 void verificar_memoria(bool alocado)
@@ -153,9 +146,6 @@ void liberar_indice(indice_pontos* indice)
 	free(indice);
 }
 
-//Funções para manipulção e interação com as listas
-
-//Para a lista de pontos. Função PONTO
 void cadastrar_ponto(cidade* cidade, lista_pontos* lista_pontos, char* novo_codigo, bool se_eh_UBS)
 {
 	if (procurar_ponto(lista_pontos->indice, novo_codigo) != NULL)
@@ -196,7 +186,6 @@ void cadastrar_ponto(cidade* cidade, lista_pontos* lista_pontos, char* novo_codi
 	printf("OK\n");
 }
 
-//Para a lista de trechos. Função TRECHO.
 void cadastrar_trecho(
 	lista_trechos* trechos,
 	lista_pontos* pontos,
@@ -220,7 +209,6 @@ void cadastrar_trecho(
 		return;
 	}
 
-	// Verificação de trechos duplicados
 	for (no_trecho* atual = trechos->inicio;
 		atual != NULL;
 		atual = atual->proximo_trecho)
@@ -263,7 +251,6 @@ void cadastrar_trecho(
 	printf("OK\n");
 }
 
-//Função que altera o estado da aresta(trecho)
 void alagar_ou_liberar(lista_trechos* trechos, char* ponto_a, char* ponto_b, bool libera)
 {	
 	for (no_trecho* no_aux = trechos->inicio; no_aux != NULL; no_aux = no_aux->proximo_trecho)
@@ -292,7 +279,6 @@ void alagar_ou_liberar(lista_trechos* trechos, char* ponto_a, char* ponto_b, boo
 	return;
 }
 
-//Funções de manipulação e interação com o grafo
 cidade* criar_cidade(void)
 {
 	cidade* grafo_cidade = malloc(sizeof(cidade));
@@ -349,7 +335,6 @@ void liberar_cidade(cidade* cidade)
 	free(cidade);
 }
 
-//Funções auxiliares para implementação do algoritmo de dijkstra
 void criar_vetor_pontos(cidade* cidade, ponto** vetor_pontos) 
  {
  	no_ponto* atual = cidade->pontos->inicio;
@@ -372,26 +357,22 @@ int procurar_indice(cidade* cidade, char* codigo)
 	return encontrado->id;
 }
 
-//Algoritmo de dijkstra
 int procurar_menor_distancia(int* distancias, bool* visitados, int qntd_pontos) 
 {
-	int menor = -1; // -1 pois nenhum ponto foi selecionado ainda
+	int menor = -1;
 
 	for (int i = 0; i < qntd_pontos; i++)
 	{
 		if (distancias[i] != INT_MAX && !visitados[i])
 		{
 			if (menor == -1 || distancias[i] < distancias[menor])
-			{
 				menor = i;
-			}
 		}
 	}
 	
 	return menor;
 }
 
-//Processamento do dijkstra
 ponto* buscar_vizinho (trecho* trecho, ponto* ponto) 
 {
 	if (!trecho->liberado)
@@ -416,15 +397,13 @@ void dijkstra(
 {
 	int qntd_pontos = cidade->qntd_pontos;
 
-	// Alocando memoria para vetor visitados e inicializando elementos com false
 	bool* visitados = calloc(qntd_pontos, sizeof(bool));
 	verificar_memoria(visitados != NULL);
 
-	// Inicialização dos vetores
 	for (int i = 0; i < qntd_pontos; i++) 
 	{
-		anteriores[i] = -1; // -1 pois ponto ainda é desconhecido
-		distancias[i] = INT_MAX; // INT_MAX pois caminho até o ponto ainda é desconhecido
+		anteriores[i] = -1;
+		distancias[i] = INT_MAX; 
 	}
 
 	distancias[origem] = 0;
@@ -475,8 +454,6 @@ void dijkstra(
 	free(visitados);
 }
 
-// Implementando PASSOS, TEMPO E ROTA
-
 void imprimir_rota(ponto** vetor_pontos, int* anterior, int destino) 
 {
 	if (anterior[destino] != -1) 
@@ -495,13 +472,12 @@ void liberar_auxiliares(ponto** vetor_pontos, int* distancias, int* anteriores)
 	free(anteriores);
 }
 
-//Gerencia dijkstra e funções PASSOS, TEMPO E ROTA
 void consultar_caminho(
 	cidade* cidade,
 	char* ponto_a,
 	char* ponto_b,
-	bool contar_passos, // True para mostrar o número de trechos de a ate b
-	bool mostrar_rota) // True para mostrar pontos do caminho de a ate b
+	bool contar_passos, 
+	bool mostrar_rota)
 {
 	int qntd_pontos = cidade->qntd_pontos;
 
@@ -695,7 +671,6 @@ void identificar_isolados(cidade* cidade)
 
 	criar_vetor_pontos(cidade, pontos);
 
-	//Indices de controle da fila
 	int inicio = 0;
 	int fim = 0;
 
@@ -755,5 +730,3 @@ void identificar_isolados(cidade* cidade)
 	free(fila);
 	free(codigos);
 }
-
-//void criticos(){}

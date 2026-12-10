@@ -341,7 +341,6 @@ void liberar_cidade(cidade* cidade)
 	free(cidade);
 }
 
-// Cria e inicializa o Min Heap
 fila_prioridade* criar_fila_prioridade(int capacidade, int* distancias)
 {
 	fila_prioridade* heap = malloc(sizeof(fila_prioridade));
@@ -363,7 +362,6 @@ fila_prioridade* criar_fila_prioridade(int capacidade, int* distancias)
 	return heap;
 }
 
-// Compara as prioridades de dois elementos
 bool comparar_prioridades(fila_prioridade* heap, int a, int b)
 {
 	int vertice_a = heap->vertices[a];
@@ -378,7 +376,6 @@ bool comparar_prioridades(fila_prioridade* heap, int a, int b)
 	return distancia_a < distancia_b;
 }
 
-// Troca dois elementos e atualiza suas posições
 void trocar_vertices(fila_prioridade* heap, int a, int b)
 {
 	int aux = heap->vertices[a];
@@ -390,7 +387,6 @@ void trocar_vertices(fila_prioridade* heap, int a, int b)
 	heap->posicoes[heap->vertices[b]] = b;
 }
 
-// Reorganiza o Heap de baixo para cima
 void subir_vertice(fila_prioridade* heap, int indice)
 {
 	while (indice > 0)
@@ -406,7 +402,6 @@ void subir_vertice(fila_prioridade* heap, int indice)
 	}
 }
 
-// Reorganiza o Heap de cima para baixo
 void descer_vertice(fila_prioridade* heap, int indice)
 {
 	while (indice < heap->tamanho / 2)
@@ -446,7 +441,6 @@ void inserir_vertice(fila_prioridade* heap, int vertice)
 	subir_vertice(heap, indice);
 }
 
-// Remove e retorna o vértice de menor distância
 int remover_menor(fila_prioridade* heap)
 {
 	if (heap->tamanho == 0)
@@ -468,7 +462,6 @@ int remover_menor(fila_prioridade* heap)
 	return menor;
 }
 
-// Insere ou atualiza um vértice cuja distância diminuiu
 void atualizar_prioridade(fila_prioridade* heap, int vertice)
 {
 	int posicao = heap->posicoes[vertice];
@@ -486,7 +479,6 @@ void liberar_fila_prioridade(fila_prioridade* heap)
 	free(heap);
 }
 
-// Algoritmo de Dijkstra utilizando Min Heap
 int dijkstra(
 	cidade* cidade,
 	int* anteriores,
@@ -498,16 +490,15 @@ int dijkstra(
 	int qntd_p = cidade->qntd_pontos;
 
 	if (origem < 0 || origem >= qntd_p)
-			return -1;
+		return -1;
 
 	bool* visitados = calloc(qntd_p, sizeof(bool));
 	verificar_memoria(visitados != NULL);
 
-	// Inicialização dos vetores
 	for (int i = 0; i < qntd_p; i++)
 	{
-			anteriores[i] = -1;
-			distancias[i] = INT_MAX;
+		anteriores[i] = -1;
+		distancias[i] = INT_MAX;
 	}
 
 	fila_prioridade* heap = criar_fila_prioridade(qntd_p, distancias);
@@ -523,14 +514,12 @@ int dijkstra(
 
 		visitados[i_ponto] = true;
 
-		// Verifica se encontrou o destino ou uma UBS
 		if (i_ponto == destino || (buscar_ubs && cidade->pontos[i_ponto]->UBS))
 		{
 			menor = i_ponto;
 			break;
 		}
 
-		// Percorre os vizinhos do vértice atual
 		for (vizinhanca* atual = cidade->pontos[i_ponto]->vizinhos;
 			atual != NULL;
 			atual = atual->proximo)
@@ -544,13 +533,11 @@ int dijkstra(
 			if (visitados[i_vizinho])
 				continue;
 
-			// Previne overflow na soma das distâncias
 			if (distancias[i_ponto] > INT_MAX - minutos)
 				continue;
 
 			int nova_distancia = distancias[i_ponto] + minutos;
 
-			// Relaxamento da aresta
 			if (nova_distancia < distancias[i_vizinho])
 			{
 				distancias[i_vizinho] = nova_distancia;

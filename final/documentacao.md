@@ -152,8 +152,6 @@ O elemento da raiz possui a menor distância. Em empate, a comparação favorece
 vetor do heap: [A, B, C, D]
 ```
 
-Para uma posição `i`, o pai está em `(i - 1) / 2` (quando i > 0), o filho esquerdo em `2*i + 1` e o direito em `2*i + 2`, se existirem.
-
 | Função | Responsabilidade |
 | --- | --- |
 | `criar_fila_prioridade()` | Aloca heap e mapa de posições. |

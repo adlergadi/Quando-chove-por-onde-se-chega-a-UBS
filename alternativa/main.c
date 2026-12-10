@@ -1,7 +1,7 @@
+#include <string.h>//Comparar strings
 #include "grafo.h" //Biblioteca criada para o grafo
 #include <ctype.h> //Para ver espaços em branco
 #include <time.h> //Calcular tempo
-#include <string.h>//Comparar strings
 #include <sys/stat.h> //Consultar e manipular arquivos
 #include <errno.h> //Identificar motivo de erro
 //Identifica compilação no windows

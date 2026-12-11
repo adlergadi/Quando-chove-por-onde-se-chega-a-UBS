@@ -26,6 +26,7 @@ O sistema permite cadastrar pontos e trechos, bloquear ou liberar ruas, consulta
 ```text
 ├── README.md
 ├── executar.txt                  
+├── slides.pdf    
 ├── alternativa/
 │   ├── main.c
 │   ├── grafo.h
